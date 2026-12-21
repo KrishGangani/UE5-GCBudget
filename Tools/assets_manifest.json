@@ -1,0 +1,324 @@
+{
+ "dest": "../GCBudget/ArtSource",
+ "assets": [
+  {
+   "source": "polyhaven",
+   "id": "kloppenheim_04",
+   "kind": "hdri",
+   "res": "4k",
+   "format": "hdr"
+  },
+  {
+   "source": "polyhaven",
+   "id": "cardboard_box_01",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "old_military_crate",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "plastic_crate_01",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "plastic_crate_02",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "plastic_crate_03",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "industrial_pastic_container",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "Barrel_01",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "barrel_03",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "Barrel_02",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "hand_truck",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "hanging_industrial_lamp",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "industrial_wall_lamp",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "security_light",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "street_lamp_01",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "WetFloorSign_01",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "korean_fire_extinguisher_01",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "fire_alarm",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "metal_office_desk",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "classic_laptop",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "security_camera_01",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "concrete_road_barrier",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "cement_bag",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "propane_tank",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "metal_trash_can",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "tool_cart",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "ladder_sectioned_01",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "industrial_storage_cart",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "modular_chainlink_fence",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "utility_box_01",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "metal_stool_02",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "portable_generator",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "metal_jerrycan",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "oil_tin",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "plastic_jerrycan",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "covered_car",
+   "kind": "model",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "brushed_concrete",
+   "kind": "texture",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "concrete_block_wall",
+   "kind": "texture",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "corrugated_iron_03",
+   "kind": "texture",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "raw_wooden_floor_01",
+   "kind": "texture",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "blue_metal_plate",
+   "kind": "texture",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "asphalt_04",
+   "kind": "texture",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "polyhaven",
+   "id": "painted_metal_shutter",
+   "kind": "texture",
+   "res": "2k",
+   "format": "gltf"
+  },
+  {
+   "source": "url",
+   "id": "rain_long_ove_melaa",
+   "url": "https://opengameart.org/sites/default/files/Ove%20Melaa%20-%20Rainy%20%28NOT%20loopable%29%20Long%20Version.ogg",
+   "file": "rain_long.ogg",
+   "license": "CC0 1.0",
+   "author": "Ove Melaa",
+   "page": "https://opengameart.org/content/rain-ambient-not-loopable-2-versions-available"
+  },
+  {
+   "source": "url",
+   "id": "factory_ambiance",
+   "url": "https://opengameart.org/sites/default/files/Factory.ogg",
+   "file": "Factory.ogg",
+   "license": "CC0 1.0",
+   "author": "yd",
+   "page": "https://opengameart.org/content/factory-ambiance"
+  }
+ ]
+}

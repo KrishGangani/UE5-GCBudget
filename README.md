@@ -105,7 +105,22 @@ Raw data: [Benchmarks/](Benchmarks/README.md) (manifests and summaries in git; r
 
 ## Recorded demonstration
 
-Not recorded (by the owner's direction).
+A 4K cinematic and a 1080p60 real-time recording of the Showcase build, described below and in [Media/README.md](Media/README.md). The videos are not in git; they are in the portfolio's shared drive folder.
+
+## Showcase
+
+**Night Shift**: a distribution warehouse on a rainy night, racks of pallets under high-bay lamps, built from CC0 art by scripts ([05 Part S](Explanation/05_Line_By_Line_Code_Explanation.md)). The bench's own workload runs underneath, unchanged, with 100,000 items, and four amber beacons flash on every GC cycle it triggers ([05 Part N](Explanation/05_Line_By_Line_Code_Explanation.md)).
+
+![Overview, annotated](Media/Screenshots/Annotated/01_overview_annotated_web.jpg)
+
+![Before and after, real-time frames](Media/Screenshots/Annotated/08_before_after_web.jpg)
+
+![The warehouse from the high corner](Media/Screenshots/Raw/02_high_corner_web.jpg)
+
+- **Videos:** `GCBudget_Cinematic_4K.mp4` (3840×2160, 30 fps, Movie Render Queue shots, the bench card and three real-time clips) and `GCBudget_Gameplay_1080p60.mp4` (real-time takes of the packaged Showcase build: U0, U1, S0 with `stat unit`).
+- **Stills:** 12 at 3840×2160 (16 temporal samples), 9 annotated; the 1920 px copies are in [Media/Screenshots](Media/README.md).
+
+**Honesty note.** The Showcase is for show and measures nothing. Every number in a caption, card or label is copied from the bench results above and in [09](Explanation/09_Testing_And_Benchmarks.md). The `stat unit` values and the director's status lines in the real-time media are that run's own: the packaged Showcase build with a full scene, one run each, not pinned to cores, with lower render settings for the recording only. They are labelled illustrative on screen. How the recording was checked: [08 §7](Explanation/08_Debugging_And_Profiling.md); every job and render time: [09, Stage B](Explanation/09_Testing_And_Benchmarks.md#stage-b--showcase-media-2026-12-21-media-only-no-result-changed). Art and audio credits: [CREDITS.md](CREDITS.md).
 
 ## Why studios care
 

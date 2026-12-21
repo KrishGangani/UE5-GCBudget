@@ -8,6 +8,8 @@
 | B | The plugin `GCBudgetCore` | `GCBudgetTelemetrySubsystem.h/.cpp`, `GCBudgetHandle.h/.cpp`, `Private/Tests/GCBudgetHandleTests.cpp` |
 | C | The game module `GCBudget` | `GCBItemDef.h`, `GCBWorkload.h/.cpp`, `GCBItemObject.h`, `GCBItemStore.h/.cpp`, `GCBObjectItemStore.h/.cpp`, `GCBStructItemStores.h/.cpp`, `GCBBenchmarkSubsystem.h/.cpp`, `Private/Tests/GCBStoreTests.cpp` |
 | D | The tools | four `.bat` scripts, `cpu_affinity.py`, `csv_stats.py`, `run_bench.py`, `check_batch.py`, `validate_bracket.py`, `check_citations.py`, `make_charts.py` |
+| N | The Showcase director (media only, Stage B) | `GCBShowcaseDirector.h/.cpp` |
+| S | The Showcase media pipeline (media only, Stage B) | `Tools\fetch_assets.py`, `Tools\annotate.py`, `Tools\fiverr_kit.py`, `Tools\showcase\*`, one line of `Tools\package.bat` |
 
 Engine facts cite `File:line` in UE 5.8.4, relative to `Engine/Source/` unless stated.
 
@@ -538,3 +540,178 @@ Draws the README's two charts (`Media/gc_pause_vs_items.png`, `Media/u1_tradeoff
 - **Chart 1** (pause against item count): the numbers are typed in from the batch summaries, with each batch named in a comment. The x axis is logarithmic for N.
 - **Chart 2** (rewritten 2026-12-21): U1 at 100,000 items before and after the cluster fix, with U0 for scale. It **reads the batch manifests** in `Benchmarks\Raw` instead of typed-in numbers: `across_runs(manifest, config)` returns the median across the measured runs of each run's cycle-pause p95 and of each run's largest `ClusterMs`. The "before" bar comes from Batch A (`2026-11-21_063108_s6batchA`), the other two from the newest batch labelled `mp_u1after`; the footnote under the chart names both.
 - The flawed U1 is drawn hatched and outlined, the two current designs solid, and every bar carries its value, so the chart doesn't depend on colour alone. Two panels with one y axis each, never two scales on one axis.
+
+---
+
+## Part N · The Showcase director (`GCBShowcaseDirector.h/.cpp`; game module, media only, Stage B 2026-12-21)
+
+**Media only.** No benchmark, test or bench map uses this actor; it exists only in the git-ignored Showcase maps (Part S). It changes nothing the workload or the collector does: the Showcase runs `UGCBBenchmarkSubsystem` with its usual switches (Part C), and this actor only **listens** to the plugin's per-frame GC record and makes it visible.
+
+### N1. `GCBShowcaseDirector.h`
+
+| Line(s) | What it does, and why |
+|---|---|
+| `#include "GameFramework/Actor.h"`, `"GCBShowcaseDirector.generated.h"` last | An actor, because it is placed in a map and holds references to other placed actors (the beacons). The generated header must be the last include (UHT's rule) |
+| `class ALight; class AStaticMeshActor; class UMaterialInstanceDynamic; struct FGCBudgetFrameStats;` | Forward declarations: the header only stores pointers and takes a reference, so it doesn't pull in four engine headers for every file that includes it |
+| `UCLASS() class AGCBShowcaseDirector : public AActor` | No `GCBUDGET_API`: nothing outside the module uses the class. No Blueprint specifiers: the scene script sets its properties through reflection, and nothing in a Blueprint needs it |
+| `virtual void Tick(float) override` (public), `BeginPlay`/`EndPlay` (protected) | The same access as `AActor` declares them |
+| `void HandleFrameStats(const FGCBudgetFrameStats& Stats)` | The delegate's callback. By `const&`: the record is a small struct, copied once by the broadcaster, read here |
+| `UPROPERTY(EditAnywhere, Category = "Showcase") TArray<TObjectPtr<ALight>> BeaconLights` | **Set by the scene script** (`ue_build_scene.py`, `set_editor_property("beacon_lights", …)`), saved in the map. `EditAnywhere` makes the property visible to the editor and to editor Python; a `UPROPERTY` reference is also what keeps the pointed-to actors known to the GC and fixed up on load. `TObjectPtr` is the engine's recommended member pointer (lazy load, access tracking in the editor). `ALight`, not `APointLight`: any light kind would do |
+| `TArray<TObjectPtr<AStaticMeshActor>> BeaconLenses` | The lens meshes. Their material has a scalar parameter `Glow` (0..1), made by the scene script (`M_SC_BeaconLens`) |
+| `float PulseSeconds = 0.9f`, `meta = (ClampMin = "0.05")` | How long a flash fades. 0.9 s fits inside the 2 s between GC requests, so each cycle is its own flash. The clamp stops a zero that would divide by zero in `Tick` |
+| `UPROPERTY(Transient) TArray<TObjectPtr<UMaterialInstanceDynamic>> LensMaterials` | The dynamic materials made at play time. A `UPROPERTY` so the GC sees them (a plain `TArray` of raw pointers would let them be collected while still used); `Transient` because they must never be saved into the map |
+| Plain members: `FullIntensities`, `FrameStatsHandle`, `ConfigName`, `Items`, `GCFrames = 120`, `bHud`, `MinGlow`, `LastCycleTime = -1.0`, `Cycles`, `LastPauseMs`, `LastUObjects` | Run state that nothing outside needs and the GC doesn't care about (no object pointers). `GCFrames` defaults to the bench subsystem's own default, so the status line is right when the switch is absent. `LastCycleTime < 0` means "no cycle yet" |
+
+### N2. `GCBShowcaseDirector.cpp`
+
+| Line(s) | What it does, and why |
+|---|---|
+| Includes: `LightComponent.h`, `StaticMeshComponent.h`, `Engine.h` (for `GEngine`), `Light.h`, `StaticMeshActor.h`, `World.h`, `GCBudgetTelemetrySubsystem.h`, `MaterialInstanceDynamic.h`, `CommandLine.h`, `Parse.h` | Only what the file calls. The telemetry header comes from the plugin, which is already a public dependency of the game module (`05` A3) |
+| `#include UE_INLINE_GENERATED_CPP_BY_NAME(GCBShowcaseDirector)` | The module's existing pattern: the generated `.gen.cpp` is compiled inside this file |
+| `DEFINE_LOG_CATEGORY_STATIC(LogGCBShowcase, Log, All)` | Its own log category, so the capture script can match its lines without catching the bench's |
+| `namespace GCBShowcase { const FName GlowParameter(TEXT("Glow")); }` | The parameter name, made once. An `FName` is a lookup in the name table; building it every frame would repeat that lookup |
+| Constructor: `PrimaryActorTick.bCanEverTick = true`, a root `USceneComponent` | It ticks to fade the flash and redraw the status lines. The GC record itself arrives by delegate, not by polling. The root component gives the actor a transform, so it can be placed |
+| `BeginPlay`: `FParse::Value(FCommandLine::Get(), TEXT("GCBConfig="), ConfigName)`, `GCBItems=`, `GCBGCFrames=` | The **same switches the bench subsystem reads** (`GCBBenchmarkSubsystem.cpp`, `ReadRunSettings`), read again only for the status line. Nothing is passed between the two: the director never needs the subsystem's state |
+| `GCBShowcaseGlow=` → `MinGlow`, clamped to 0..1 | The floor of the beacons' level: 0 for the video (dark until a cycle), 1 for the beacon still, where the lens must be lit whatever the GC is doing |
+| `bHud = FParse::Param(…, TEXT("GCBShowcaseHud"))` | The status lines only in the real-time capture. Movie Render Queue doesn't draw on-screen debug text anyway (08) |
+| Loop over `BeaconLights`: `Light->GetLightComponent()` (`Light.h:85`), `Component->Intensity` (`LightComponentBase.h:37`) | Stores each light's intensity **as placed** as its full-flash value. The scene script owns the numbers; the director only scales them |
+| Loop over `BeaconLenses`: `GetStaticMeshComponent()` (`StaticMeshActor.h:71`), `CreateDynamicMaterialInstance(0)` (`PrimitiveComponent.h:1629`) | One dynamic material per lens, made from slot 0's material and assigned to the slot in the same call. A null is added for a missing lens, so the arrays keep their indices |
+| `SetBeaconLevel(MinGlow)` | The first frame already shows the right level |
+| `GetWorld()->GetSubsystem<UGCBudgetTelemetrySubsystem>()`, `OnFrameStats.AddUObject(this, &ThisClass::HandleFrameStats)` | Binds to the plugin's native multicast delegate. `AddUObject` checks the object is alive before each call; the handle is kept to unbind. The subsystem exists only in Game and PIE worlds, so in the editor's own world nothing is bound |
+| The `UE_LOG(… "Showcase: config %s, %d items, GC every %d frames; %d beacon lights, %d lenses; telemetry %s.")` | One line that proves the setup: the render and capture logs were checked for "4 beacon lights, 4 lenses; telemetry bound" |
+| `EndPlay`: `OnFrameStats.Remove(FrameStatsHandle)`, `Reset()` | Unbinds before the actor goes away. The subsystem can outlive the actor (a map change), and `AddUObject`'s liveness check is a safety net, not the cleanup |
+| `HandleFrameStats`: `LastUObjects = Stats.UObjects` every frame; on `CycleStarts > 0`: `Cycles += CycleStarts`, `LastPauseMs = CyclePauseMs`, `LastCycleTime = GetWorld()->GetTimeSeconds()`, and the log line `"Showcase: GC cycle %d, pause %.2f ms, %d UObjects at %.2f s"` | A frame in which a cycle started is exactly what the plugin reports (`05` B1). **World time**, not wall time, so in a Movie Render Queue render (which steps the world per temporal sample) the flash lasts the same in the film as in real time. The log line is what `capture_gameplay.py` reads to place every cycle on the video's time line |
+| `SetBeaconLevel(Level)`: `Component->SetIntensity(FullIntensities[i] * Level)` (`LightComponent.h:286`), `Material->SetScalarParameterValue(Glow, Level)` (`MaterialInstanceDynamic.h:24`) | Light and lens move together. Null checks for every entry: a beacon deleted from the map must not crash the run |
+| `Tick`: `Age = now − LastCycleTime`, `Fade = clamp(1 − Age / PulseSeconds, 0, 1)`, `Level = max(MinGlow, Fade²)` | Full at the cycle's frame, then a quadratic fade: quick at first, then a soft tail, which reads as a flash rather than a ramp. Every frame, because the fade is continuous; the cost is four lights and four materials |
+| `ShowStatusLines`: two `FString::Printf` lines, `FText::AsNumber` for thousands separators | Line 1: "Live (this run, illustrative): N UObjects \| GC cycle n, requested every F frames \| last GC pause x ms". Line 2: "GCBudget workload: N items, config X (design)". **"Illustrative" is in the text itself**: a frame cut from the video still says where its numbers come from |
+| `GEngine->AddOnScreenDebugMessage(Key, 0.f, FColor::White, …)` with `Key = GetUniqueID() << 1` and `Key \| 1` (`Engine.h:2197`) | A key replaces the message with the same key instead of adding a new one, so the two lines are redrawn in place. 0 s = shown for this frame only; the next tick draws it again. Two keys derived from this actor's id can't clash with other on-screen messages using small fixed keys |
+
+**What a reviewer would flag:** the status lines are built every frame (two `Printf`s and two `FText` formats): trivial at one actor, and only with `-GCBShowcaseHud`. The director reads the command line itself instead of asking the bench subsystem: it duplicates three `FParse` calls, but keeps the bench code free of anything Showcase-specific.
+
+---
+
+## Part S · The Showcase media pipeline (`Tools\fetch_assets.py`, `Tools\annotate.py`, `Tools\fiverr_kit.py`, `Tools\showcase\*`; Stage B, 2026-12-21)
+
+**Media only.** Nothing here produces or changes a result. The plugin, the workload, the stores, the bench map (`/Engine/Maps/Templates/Template_Default`), the bench configs and the bench package (`Build\`) are untouched, and every number in the media is copied from a bench result in 09. The pipeline exists so the screenshots and videos can be rebuilt from git: the art is downloaded and checked against pinned hashes, and the map, materials, cameras and presets are written by scripts. The generated content (`GCBudget\Content\Showcase\`), the art (`GCBudget\ArtSource\`) and the Showcase package (`Build_Showcase\`) are git-ignored. The pipeline was copied from UE5-TestTrust's and adapted; nothing in it refers to another project's folder.
+
+`fetch_assets.py` → `ue_import_assets.py` → `ue_build_scene.py` → `ue_build_sequences.py` → `run_mrq.py` / `render_shots.py` → `package_showcase.bat` → `capture_gameplay.py` (`--probe`, then one take per configuration) → `make_videos.py` (`cards`, `retime`, `gameplay`, `cinematic`) → `make_stills.py` (`raw`, `debug`, `compare`, `cover`, `annotated`) → `fiverr_kit.py`
+
+**Decisions recorded here** (the "why" of the scene):
+- **Theme: "Night Shift".** A steel distribution warehouse on a rainy night: five rack faces of pallet racking (300 pallet slots, about 86 % filled with boxes, crates, barrels, bags and containers), high-bay lamps over the aisles in use, a polished concrete floor with painted lines, and one dock door open to a wet yard under sodium street lamps. GCBudget is about what a hundred thousand small items cost the garbage collector, so the picture is a store holding thousands of things. A different place and light from UE5-UpdateBudget's blue-hour lake, UE5-SpawnPacer's sunset cove and UE5-TestTrust's morning timber shed.
+- **The bench's own workload runs underneath.** Every render and the real-time run start `UGCBBenchmarkSubsystem` with its normal switches (`-GCBConfig`, `-GCBItems=100000`, `-GCBGCFrames`), unchanged (Part C). The director (Part N) only listens to the plugin's per-frame GC record and flashes four amber beacons on each GC cycle. The pallets in the picture are meshes; the 100,000 items are the workload's, in memory.
+- **What the real-time run shows is the bench's comparison.** Three takes of the packaged Showcase build, one each for U0, U1 and S0, with `stat unit` and its graph on screen. The captions carry the bench numbers for those configurations (09); the on-screen values are labelled illustrative.
+- **The bench path is not touched.** Lumen and mesh distance fields are turned on only for the Showcase (its post-process volume; `-ini:` per process; `-AdditionalCookerOptions` for its cook). The editor plugins the scripts need are switched on per process and are not in the `.uproject`. The bench package script now names its map (S7), so a future bench package can't pick up the Showcase art.
+
+### S1. `Tools\fetch_assets.py`, `Tools\assets_manifest.json`, `Tools\assets_lock.json`, `CREDITS.md`
+
+`fetch_assets.py` is the portfolio's shared tool, copied unchanged.
+
+| Part | Why |
+|---|---|
+| `assets_manifest.json`: 45 entries: 1 HDRI (`kloppenheim_04`, the sky through the open door), 43 Poly Haven models and texture sets at 2k, 2 audio files by URL | Written by hand; one entry per asset the scene uses. **Pruned after the scene was final:** four assets fetched for early versions of the scene and no longer placed (a plastic container, a roller-shutter door, a caged lamp, an air duct) were removed from the manifest, the lock and `ArtSource`, so the credits list only what is used |
+| Only CC0 sources: Poly Haven by source; a `url` entry must state `CC0 1.0` or `Public Domain` | Each `url` entry's page was read before adding it: the rain ambience (Ove Melaa's "Rain ambient", long version) and the music bed ("Factory ambiance" by yd) are CC0 on their OpenGameArt pages |
+| `assets_lock.json`: size and SHA-256 of every file, pinned on first download | A later fetch that gets different bytes stops with an error instead of silently changing the art |
+| `CREDITS.md`, generated from the manifest (`--credits`) | One row per asset with author, licence and link. CC0 needs no attribution; it is given anyway. Its shared sentence about Epic's mannequins says "where characters appear": none appear in GCBudget's scene |
+
+### S2. `ue_python.bat`
+
+Runs one editor Python file as a commandlet (`-run=pythonscript -script=…`) with `-EnablePlugins=PythonScriptPlugin,EditorScriptingUtilities,SequencerScripting,MovieRenderPipeline` for this process only (`PluginManager.cpp:1546`), `-unattended -nosplash -nullrhi -nosound`. **The `.uproject` is unchanged:** an enabled Movie Render Queue plugin makes every cook try to cook its editor-only widgets. **CRLF line endings:** `cmd.exe` misreads a `.bat` file with LF endings when it contains labels or long lines; the copied file had LF and was converted (07, Showcase table). Python output goes to `GCBudget\Saved\Logs\GCBudget.log`, not to the queue's job log.
+
+### S3. `ue_import_assets.py`
+
+Copied from UE5-TestTrust; only the texture-set list changed. A copy of Epic's default glTF pipeline (`PL_ShowcaseGLTFCombined`): the parts of a model combined into one static mesh, Nanite on, no collision, every mesh forced to a static mesh (some scans are rigged). Poly Haven texture sets import as plain textures (their glTF is only a preview sphere), normal maps as `TC_NORMALMAP`, data maps linear. Writes `Saved/showcase_import_report.json` with every mesh's bounds and material slots: the scene script places every prop from its bounds.
+
+### S4. `ue_build_scene.py`: the map `/Game/Showcase/Maps/Showcase`
+
+Deletes and rebuilds every material and the whole map on each run, so the scene is defined by this file. Units are centimetres; the hall's inside is X −1800..1800, Y −1200..1200, floor at Z 0, roof underside at Z 950.
+
+| Part | Why |
+|---|---|
+| `make_surface`, `world_uv`, `texture_set` (copied): world-space UVs at a tile size per surface; the floor material draws the painted aisle lines | Walls and floors are stretched cubes; world UVs keep a texture at one scale on every box |
+| `south_wall`, `other_walls`, `roof`: a concrete plinth to 120 cm (`PLINTH`), corrugated cladding above, three dock doors (`DOORS_X`) of which the middle one stands open, trusses every 600 cm | The open door is what lets the yard, the rain light and the sodium lamps into the hall's shots |
+| `rack`, `pallet`, `load`, `fill_racks`: single-depth racks along X, 10 bays of 270 cm, beam levels at 0/220/440 cm, uprights 640 cm; one north-wall row and two back-to-back doubles (`BLOCKS`, `RACKS`); a pallet per slot with probability `FILL` 0.86 from a seeded `random.Random(LOAD_SEED)`; each pallet gets one load kind from `LOADS` | **Seeded**, so every rebuild places the same goods and a re-rendered still matches the earlier one. The load kinds are weighted to boxes (three of eight) so the racks read as a distribution store, not a scrapyard |
+| `rack_ends`: yellow end guards and a **beacon** on the east end of each rack block (3) and one over the open dock door: a dark base (radius 16), an amber lens cylinder (radius 13, 36 cm high, no shadow) and a movable point light 24 cm in front of it (`BEACON_LUMENS` 1800, no shadows, volumetric scattering 1.2) | The director's `BeaconLights` and `BeaconLenses` (Part N). **Found on previews:** the first lens was too small to read in a still, and a brighter, more scattering light (2,500 lm, scattering 2.5) drowned the racks in amber haze (07, Showcase table). The light sits just in front of the lens, and the lens casts no shadow, so the lens can never block its own light |
+| `high_bays`: the hanging lamp scan, a glowing diffuser disc and a downward spot light (6000 lm, 4800 K, shadows on) per lamp; `LAMP_PLAN` lights only some lamps of each row | **A night shift lights the aisles in use:** pools of light with dark between them, which is what makes the warehouse look like night. The lamp mesh casts no shadow (it would shadow its own light) |
+| `yard_lights`: two sodium street lamps (2100 K) and a security light over the open door outside | The warm-orange yard against the cooler hall light is the scene's colour contrast |
+| Sky dome (unlit, the HDRI), sky light (real-time capture), exponential height fog with volumetric fog (`VOL_EXTINCTION` 10.0) | The fog gives every lamp a visible cone; the extinction was raised until the cones read in a still |
+| Unbound post-process volume (`POST`): Lumen GI and reflections, manual exposure, bloom, vignette | Lumen for this map only |
+| `AGCBShowcaseDirector` placed with `beacon_lights` and `beacon_lenses` set by reflection | The director finds its beacons through saved `UPROPERTY` references, not by searching the world at run time (Part N) |
+| `PlayerStart_OutOfView` at Z −20000 | The default pawn spawns at the player start; far below the yard it never appears in a shot |
+| `enable_nanite_on_imported_materials()` (copied) | Sets the Nanite usage flag on the imported material instances, so a Nanite mesh does not fall back |
+
+### S5. `ue_build_sequences.py` and `shots.json`
+
+Copied from UE5-TestTrust; only the docstring changed.
+
+| Part | Why |
+|---|---|
+| `shots.json` → `stills` (two groups: `Full`, 11 fixed cameras run with `--config S0`; `Beacon`, one camera run with `--glow 1.0`), `shots` (6 camera moves, S1–S6, each with its own preset), `live` (the packaged run's camera path, 120 s) | All cameras in one data file: changing a shot is an edit and a re-run. **`Beacon` is its own group** because its lens must be lit in the still whatever the GC is doing: `-GCBShowcaseGlow=1` keeps the beacons at full level (Part N), while every other still and shot shows the beacons as the real GC cycles drive them |
+| Stills: one sequence per group, 2 frames per camera, one camera cut each; the first frame of each cut is kept | Movie Render Queue warms up before every camera cut, so each still gets a settled Lumen and TSR history |
+| Shots: keys of location + look-at point, rotation computed per key, auto tangents | Two keys give a smooth ease-in and ease-out |
+| **Moved after previews:** still P12 (cross aisle), still P05 (beacon close-up) and shot S4 (the high pan) | P12 and P05 were re-framed on their 1080p previews. **S4's first preview ended with a hanging lamp filling a third of the frame**; high cameras now stay south of the first lamp row (07) |
+| Presets: `CFG_Preview` (1080p, 1 sample, 64 warm-up), `CFG_ShotPreview` (1080p, 4), `CFG_FinalFast` (4K, 2 temporal samples, 24 warm-up), `CFG_Final` (4K, 4), `CFG_Final8` (4K, 8), `CFG_Still` (4K, 16, 96 warm-up), `CFG_StillPreview` | **Five shots use `CFG_FinalFast`, S5 uses `CFG_Final`.** A 4K frame at 2 samples took about 3.05 s here (09, Stage B); 4 samples for all 1,080 frames would not fit the 75-minute render budget. S5 is the close-up of the crates at 50 mm and f/2.8, where doubled motion-blur edges would show first, so it gets 4 |
+| `build_live_map`: `Showcase_Live` (a copy without the render cameras), the live camera and `SEQ_Live` (keys at 0/30/60/90/120 s around the beacon end of the racks), a `LevelSequenceActor` with auto-play and loop | The packaged run needs a moving camera without Movie Render Queue; a separate map, so an auto-playing sequence never fights Movie Render Queue's sequence for the camera |
+
+### S6. `run_mrq.py`, `render_shots.py`
+
+| Part | Why |
+|---|---|
+| `run_mrq.py`: `UnrealEditor-Cmd.exe <uproject> <map> -game -LevelSequence=… -MoviePipelineConfig=…`, the distance-field `-ini`, the plugins per process, the bench switches `-GCBConfig`, `-GCBItems`, `-GCBGCFrames`, `-GCBWarmup=0`, `-GCBCapture=3600`, `-GCBRunTag=showcase_mrq`, and the director's `-GCBShowcaseGlow` | The workload runs for the whole render (a capture of an hour, which never ends during a shot); nothing it writes is used |
+| `-GCBGCFrames = gc_seconds × 30 × samples` | **Movie Render Queue ticks the world once per temporal sample**, so a GC request "every 120 frames" would fire twice as often in a 2-sample render as in real time. Scaling by the preset's sample count keeps one GC cycle per 2 s of film time. **Verified** in the S3 render's log: cycles at world times 2.41, 4.41 and 6.41 s, exactly 2 s apart (09) |
+| `render_shots.py stills` / `shots`, `--config`, `--only`; `SAMPLES` per preset | One Movie Render Queue run per group or shot, one queue job for all of them; the shot's own preset unless `--config` is given (previews). Old frames are deleted first; no frame written = exit 3 |
+
+### S7. `package_showcase.bat`, `Tools\package.bat`
+
+| Part | Why |
+|---|---|
+| `package_showcase.bat`: BuildCookRun with only the live map (`-map`, `-MapsToCook=/Game/Showcase/Maps/Showcase_Live`), its own staging and archive folders under `Build_Showcase\`, distance fields for this cook only (`-AdditionalCookerOptions`); CRLF | Adapted from UE5-TestTrust's. The bench's `Build\` is never written |
+| `Tools\package.bat`: `-MapsToCook=/Engine/Maps/Templates/Template_Default` (one line, Stage B) | Without a named map the cooker cooks every map under `Content\`; with the git-ignored `Content\Showcase` on this machine a new bench package would also carry the Showcase art. **The existing `Build\` was not rebuilt**; its file list and hashes were checked before, during and after this stage (09, Stage B) |
+
+### S8. `capture_gameplay.py`
+
+| Part | Why |
+|---|---|
+| `--config U0\|U1\|S0`, `--items 100000`: the packaged Showcase on `Showcase_Live` in a borderless 1920×1080 window; `-GCBGCFrames=120 -GCBWarmup=0 -GCBCapture=3600 -GCBRunTag=showcase_live_<cfg> -GCBShowcaseHud`; `-ExecCmds=stat unitgraph,stat raw,t.MaxFPS 60`; `-novsync`; `-FORCELOGFLUSH` | The bench's own cadence (a GC request every 120 frames, 2 s at 60 fps). `stat raw` makes the graph plot each frame's own time, so a GC frame shows as a spike. `-FORCELOGFLUSH` writes each log line at once, so the script sees each cycle when it happens |
+| `--cvars` → `-dpcvars=r.Shadow.Virtual.Enable=1,sg.GlobalIlluminationQuality=2,sg.ReflectionQuality=2,sg.ShadowQuality=2` | **Render cost for the recording only**, at device-profile priority; nothing is written to a config file. Without it the run held 60 fps on normal frames but GPU p99 was about 17–18 ms, at the edge of the frame (08, Showcase) |
+| Log regex `Showcase: GC cycle (\d+), pause ([\d.]+) ms, (\d+) UObjects at ([\d.]+) s` | The director's line (Part N). The video's labels and the retime's GC list come from these, not from planned times |
+| Record: waits for `--wait-cycles` logged cycles (5 for every final take: the same part of the camera path, world time about 10–31 s, in all three), then ffmpeg `gfxcapture` of the window, every presented frame with its time stamp, NVENC constant quality; writes `take_<cfg>_raw.mkv` and a `.json` of the cycles | **The same segment for every take**, so U0, U1 and S0 show the same view; the first takes waited a different number of cycles and S0 was recorded on a segment the probe never measured (07) |
+| `--probe`: the same run with the CSV profiler (`--probe-frames 2400`, `--probe-skip 600`); frames split into request frames and normal frames by the bench's own CSV column `GCBWorkload/GCTrigger`; every frame over 25 ms listed | Checks the run holds 60 fps before a take. `csv.field_size_limit(1 << 30)`: the CSV profiler's metadata row is longer than Python's default field limit (07) |
+
+### S9. `make_videos.py`, `measure_repeats.py`
+
+| Part | Why |
+|---|---|
+| `cards`: title card, the bench card (a table of the bench figures, no bars), the end card (bench numbers, CC0 credits, Krish Gangani) and the caption overlays, drawn with Inter (OFL, `Tools\fonts`) | The same type as the annotated stills. Every number is the bench's (09) |
+| `retime` → `take_<cfg>_60.mkv` + `.json` | The raw capture holds every frame the game presented, stamped with its arrival at the desktop (165 Hz here). Each frame goes to the 1/60 s slot `max(previous + 1, floor(arrival_slots − JITTER_SLOTS))`, `JITTER_SLOTS` 0.75. **Changed after the first run:** a version that held any frame up 25 ms or longer for its real length held over 120 frames per take, because the desktop's arrival times jitter by ±10 ms around 16.7 ms although the game made 60 frames a second. The slot rule absorbs that jitter, while a frame the game really delivered late still holds the previous one (U1's GC frames do). `STALL_MS` 80 stops the script (record again) |
+| `TRIM = 1.2`, `TAKE_SECONDS = 19.5` | The first 1.2 s of a capture are dropped (Windows Graphics Capture starts with a stall); 19.5 s of each take are used |
+| `gameplay`: U0 → U1 → S0, 0.5 s cross-fades; per take the phase ("Before", "Tried", "After"), the design, a title and the bench fact (`TAKE_LABELS`); "On-screen timings are illustrative." under every label; rain ambience; H.264 High, CRF 17, 60 fps, AAC | The labels state bench numbers only; the screen's own values are the illustrative ones |
+| `caption(..., left=LIVE_LEFT)` | The engine draws its graph bottom-left; the captions start right of it so the graph stays as the game drew it |
+| `repeats`: repeated frames of the finished file, overall and per take | The smoothness rule: under 2 % repeated frames and no run of 3; the script fails if it doesn't hold. U1's own GC hitches are real held frames and show in its share (09) |
+| `cinematic`: title → S1 → S2 → S3 → bench card → three real-time clips (U0, U1, S0; 6 s each from 2.0 s of each take, scaled up from 1080p and captioned as such) → S4 → S5 → S6 → end card; 0.8 s cross-fades; rain ambience (from 5 s, volume 0.6) plus the music bed (0.4); H.264 High, yuv420p, CRF 17, `+faststart` | `CUT`: 73.5 s of parts less 11 cross-fades of 0.8 s is 64.7 s, inside the brief's 60–68 s. **The script now stops if the total is outside 60–68 s:** the first encode came out at 58.7 s because the cards and live clips were shorter than the comment above `CUT` said; it printed the length but encoded anyway (07) |
+| `-map_metadata -1`, `-fflags +bitexact` | No encoder or source metadata in the files |
+| `measure_repeats.py` (shared) | ffmpeg decodes to 480×270 greyscale with `-fps_mode passthrough`; a frame is a repeat when its mean absolute difference from the one before is under 0.1 |
+
+### S10. `make_stills.py`, `annotations.json`, `Tools\annotate.py`
+
+| Part | Why |
+|---|---|
+| `raw`: the first frame of each still's cut → `Portfolio\Screenshots\Raw\<nn>_<name>.png` (3840×2160) and `Media\Screenshots\Raw\<nn>_<name>_web.jpg` (1920 px) | Full-size files stay out of git; the 1920 px copies are what the README shows |
+| `debug VIDEO t name` → stills 13 (U0 take at 7.2 s) and 14 (S0 take at 7.25 s) | Frames of the real-time takes (1920×1080): `stat unit` and the director's status lines can't be in a Movie Render Queue frame. Labelled as real-time frames and not counted among the 4K stills. **Numbering is per call:** a second call started at 13 again and overwrote the U0 name; the stray file was deleted and 14 written directly (07) |
+| `compare 7.2 7.25` → `Annotated\08_before_after` | Each side: the whole frame at a third of its size, the director's status lines (`HUD_CROP`) and the first five lines of `stat unit` (`STAT_CROP`) enlarged. **`HUD_CROP` fixed on the first look:** it pointed at an empty strip above the lines (y 40–110 instead of 150–202). Both sides are real frames of the same camera position; nothing is drawn over them |
+| `cover` | The 4:3 part of still 01, its lower half darkened towards the bottom edge, so the upload kit's title and numbers read over the floor. The raw still is not changed |
+| `annotated`: `annotate.py` on `annotations.json` (six 4K stills), then `debug_annotated` for 06 and 07 | Every value in `annotations.json` is copied from 09; the script computes nothing. **04 was shortened on the first look:** its metrics ran into the body text |
+| `debug_annotated`: the gameplay video's caption on the two real-time frames | The note says the live values are illustrative and gives the bench's UObject count and pause beside them, so a frame read on its own can't be mistaken for a bench result |
+| Every image is re-saved by Pillow | No renderer or encoder metadata survives |
+
+### S11. `fiverr_kit.json`, `Tools\fiverr_kit.py`
+
+| Part | Why |
+|---|---|
+| `fiverr_kit.json` | Four 1024×768 images: the cover (the darkened part of still 01 with the project name, one line and three bench numbers: GC pause p95 4.46 → 1.41 ms, live UObjects 136,723 → 35,537, 0 lookup errors), the before/after card, still 02 (the high corner) and still 05 (a beacon) |
+| `fiverr_kit.py images / video / doc / text / check` (shared portfolio tool) | Builds the images, encodes the cinematic to under 48 MB at 1080p, renders `Portfolio\Fiverr\Project_Explained.md` to PDF, checks the listing text's limits, and `check` verifies every limit of the kit (`KIT OK`) |
+
+**Weaknesses of the pipeline.**
+- **The real-time takes lower render cost** (S8). The cinematic's 4K frames use the project's own settings, so the gameplay video looks slightly different from the film.
+- **2 temporal samples** for five of the six 4K shots is a budget decision (S5).
+- **The real-time takes are single runs**, and the U1 take's hitches are partly the GPU's frame as well as the GC's: its numbers are illustrative by design, and the bench's are the ones quoted.
+- **The scripts have no automated tests.** Their evidence is their output: the logs, the json files and the frames that were looked at (09, Stage B).

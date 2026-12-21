@@ -76,3 +76,48 @@
 | A hitch that isn't in the GC bracket | GameThreadTime and `ClusterMs` in the **same** row | U1's rebuild runs in the director's tick, outside the bracket (`09` S6) |
 | The bracket and Insights disagree | `validate_bracket.py --label <traced batch>` | Check the alignment flags first, then the "other frames" overhead against the floor |
 | Exit 777003 on a traced run | The log: did it reach "Log file closed"? Is there a `Saved\Crashes` folder? | Phase 7's investigation (`09`) |
+
+## 7. Showcase media: how the real-time capture was checked (Stage B, 2026-12-21; media only)
+
+Nothing in this section is a result of the project. These are checks that the **recording** is honest and smooth. The numbers on screen in the gameplay video are each run's own and are labelled illustrative; every number in a caption or on a card is from 09.
+
+**Why a real-time capture at all.** Movie Render Queue frames contain no `stat` display and no on-screen messages (06 §33), and a GC pause only shows as time. So `stat unit`, its graph and the director's status lines exist only in a recording of the packaged Showcase build (`Build_Showcase\`, packaged by `package_showcase.bat`, queue job `20261221_194721_32df47`, 88.8 s, "0 error(s), 0 warning(s)"; the bench package `Build\` is not used and not changed).
+
+**The probe.** `capture_gameplay.py --config <cfg> --probe` runs the same command as a take with the CSV profiler on: 2,400 frames, the first 600 left out, so 1,800 frames (30 s) per run, 15 of them GC request frames. A frame is a request frame when the bench's own CSV column `GCBWorkload/GCTrigger` is set (05 C8), so the split is the workload's, not a guess. 100,000 items, a GC request every 120 frames, `t.MaxFPS 60`, 1920×1080.
+
+**Probe 1, the Showcase as built** (queue jobs `20261221_195155_121ae3` U0, `20261221_195059_48f24c` U1, `20261221_195254_1e7ad1` S0):
+
+| Config | Normal frames: frame median / p99 | GPU median / p99 | Request frames: frame median / max | Request frames: game thread median | Frames over 25 ms |
+|---|---|---|---|---|---|
+| U0 | 16.66 / 18.03 ms | 12.79 / 18.03 ms | 22.62 / 24.83 ms | 7.79 ms | 0 |
+| U1 | 16.66 / 18.24 ms | 11.50 / 16.93 ms | 41.22 / 43.76 ms | 25.90 ms | 15 (all 15 request frames) |
+| S0 | 16.66 / 19.28 ms | 13.18 / 17.93 ms | 19.33 / 20.07 ms | 4.38 ms | 0 |
+
+- Normal frames hold 60 fps in all three, but the GPU's p99 (17–18 ms) is at the edge of the 16.7 ms frame, so a take would show GPU misses unrelated to the GC.
+- **The order of the request frames matches the bench** (S0 < U0 < U1, with U1's cluster rebuild in the request frame; 09 S6 and the U1 fix). The values are not the bench's: this is the packaged Showcase build with a full scene, one run each, not pinned to cores.
+
+**Probe 2, lower render cost for this process** (`--cvars r.Shadow.Virtual.Enable=1,sg.GlobalIlluminationQuality=2,sg.ReflectionQuality=2,sg.ShadowQuality=2`; jobs `20261221_200517_8d3619` U0, `20261221_203041_7e519e` S0):
+
+| Config | Normal frames: frame median / p99 | GPU median / p99 | Request frames: frame median / max | Request frames: game thread median | Frames over 25 ms |
+|---|---|---|---|---|---|
+| U0 | 16.65 / 17.82 ms | 5.98 / 8.09 ms | 22.27 / 23.30 ms | 8.02 ms | 0 |
+| S0 | 16.66 / 17.62 ms | 6.27 / 9.17 ms | 19.67 / 21.12 ms | 4.66 ms | 0 |
+
+- The GPU now has half the frame to spare, so a held frame in the take is the game thread's (the GC request frame), not the GPU's. U1 was not probed again: its request frames are game-thread bound (25.9 ms of game thread in Probe 1), which the render settings don't change.
+- **These four settings are the takes' only render changes**, set with `-dpcvars=` for that process (05 S8). The 4K cinematic frames use the project's own settings, so the gameplay video's shadows and GI differ slightly from the film's.
+
+**The takes** (`capture_gameplay.py --config <cfg> --cvars … --wait-cycles 5`, jobs `20261221_203646_07fc4d` U0, `20261221_203733_e08d06` U1, `20261221_203819_16b63a` S0, each about 46 s). Each take waits for five logged GC cycles, so all three record the same part of the camera path; then 21 s of the window are recorded with Windows Graphics Capture at the display's 165 Hz. The CSV profiler is off in a take. **Nothing else ran on the machine during the final takes:** two earlier sets of takes were discarded: the first was recorded at the project's render settings, with S0 on another part of the path (43–51 game frames per real second), the second while image scripts ran (07, 09 Stage B).
+
+**Verified on the files** (`make_videos.py retime` → `take_<cfg>_60.json`; `gameplay` → `gameplay_repeats.json`):
+
+| Take | Captured frames | Game frames written (19.5 s) | Game frames per real second | Gaps between presented frames: mean / p99 / max | Output frames held |
+|---|---|---|---|---|---|
+| U0 | 1,241 | 1,161 | 58–61 | 16.80 / 31.0 / 42.0 ms | 9 |
+| U1 | 1,224 | 1,145 | 56–61 | 17.03 / 36.0 / 49.0 ms | 25 |
+| S0 | 1,243 | 1,163 | 57–60 | 16.77 / 31.0 / 37.0 ms | 7 |
+
+- **U1's holds are its GC frames.** Its request frames take about 40 ms (Probe 1), two and a half 60 Hz slots, so the frame before stays up; that is what the video is meant to show, and `stat unit`'s graph shows the same spikes.
+- Finished file `GCBudget_Gameplay_1080p60.mp4` (1920×1080, 60 fps, 57.5 s): **36 repeated frames of 3,329 checked (1.08 %), longest run 2.** Per take: U0 8 of 1,110 (0.72 %), U1 23 of 1,110 (2.07 %), S0 5 of 1,110 (0.45 %). The rule (under 2 %, no run of 3) holds for the file; the U1 part alone is just over 2 % because of its real hitches, and is shown as they were.
+- Labels and on-screen values checked on frames at 5, 14.5, 24, 33.4, 43 and 52 s: each take's label matches the config in the director's status line, and U1's graph shows the spikes.
+
+**How to repeat it.** Package the Showcase (`package_showcase.bat`, through the queue), then `capture_gameplay.py --config <cfg> --probe --cvars …` through the queue and read the `PROBE` line; then the same without `--probe` and with `--wait-cycles 5`, on an otherwise idle machine; then `make_videos.py retime` and `gameplay`.

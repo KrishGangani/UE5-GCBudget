@@ -421,3 +421,96 @@ Checksums: U0 = U1 at both N (0xEEEEEE28 at 10,000 and 0x2CE03093 at 100,000, 4,
 - **U1 is still a trade-off in this churning workload.** It halves the cycle pause against U0 at 100,000 (p95 2.09 against 4.16 ms, same batch), but the rebuild lands in the request frame, so U1's worst request frame (about 26 ms) is worse than U0's (about 7 ms) and longer than a 16.7 ms frame at 60 Hz. It is no longer a hitch by this project's rule (> 33.3 ms).
 - U1's pause before and after comes from different builds and days, so the drop from 3.10 to 2.09 ms is not claimed as an effect of the fix; only the within-batch comparison with U0 is.
 - Two runs per combination is the protocol's count for two configurations, but it is still a small sample. U2, S1 and S0 were not re-run: the fix touches only U1's code path (`bClusterPages`).
+
+## Stage B · Showcase media (2026-12-21; media only, no result changed)
+
+The Showcase scene, its renders and its real-time recordings (05 Part N and Part S, 08 §7). **Nothing in this section is a result of the project:** no bench map, bench config, bench script output or bench package was changed, and every number in the media is copied from the results above. This section lists every Unreal job that made the media, what was checked, and what was not done as planned.
+
+**Code changed for the media.** `AGCBShowcaseDirector` (new, game module, 05 Part N), `Tools\package.bat` (one line: the bench package now names its map, 05 S7), `.gitignore` (the art, the generated Showcase content and `Build_Showcase\`), and the scripts in `Tools\showcase\` plus the shared `fetch_assets.py`, `annotate.py`, `fiverr_kit.py` and the fonts. `GCBudget.uproject` and `GCBudget\Config\` are unchanged (`git diff` empty).
+
+### Every Unreal job (machine-wide queue, `tools\ue_queue.py`)
+
+| Job | Label | Result |
+|---|---|---|
+| `20261221_185816_13fa0e` | Build editor (adds `AGCBShowcaseDirector`) | ok, 20.5 s |
+| `20261221_191021_34e49f` | Import the CC0 art | **failed**, 0.1 s: the job's command started with `cmd /c "…bat" "…py"`, and `cmd /c` strips the outer quotes of such a line, so it tried to run `D:\UNREAL`. Re-queued with the `.bat` as the command itself |
+| `20261221_191028_6c6241` | Import the CC0 art (Interchange) | ok, 46.2 s |
+| `20261221_191146_dc0156` … `20261221_192846_f46146` (17 jobs) | Scene and sequence rebuilds and 1080p preview stills while the look was tuned (one more import for a floor texture swap, `192025_cb60a9`) | all ok, 8.6–94.5 s each |
+| `20261221_193010_002e40` | 4K S3 at `CFG_FinalFast` (2 samples), first as a timing test | ok, 768.3 s, 210 frames; **kept as the final S3** |
+| `20261221_194412_1d19f6` | Rebuild sequences (cameras moved after the previews) | ok, 19.0 s |
+| `20261221_194436_ec9eb2` | 1080p previews of all six shots (1 sample) | ok, 137.0 s |
+| `20261221_194721_32df47` | Package `Build_Showcase` (live map only) | ok, 88.8 s; `BUILD SUCCESSFUL`, cook "0 error(s), 0 warning(s)" |
+| `20261221_194931_7b996d` | Rebuild sequences (cameras moved after the shot previews) | ok, 18.5 s |
+| `20261221_194949_61b7c7` | Real-time probe U1 | **failed**, 60.2 s: the CSV reader's field limit (07); the game run itself was fine |
+| `20261221_195059_48f24c`, `195155_121ae3`, `195254_1e7ad1` | Real-time probes U1, U0, S0 (project render settings) | ok, 55–59 s each (08 §7, Probe 1) |
+| `20261221_195405_d2ee89`, `195451_2d4efd`, `195555_3b8563` | First takes U0, U1, S0 | ok; **discarded**: recorded at the project's render settings, and S0 on another part of the camera path, where it delivered 43–51 game frames per real second (07) |
+| `20261221_195817_9d68fc` | 4K stills (12) at `CFG_Still` (16 samples), groups `Full` and `Beacon` | ok, 1,887.1 s (below) |
+| `20261221_200517_8d3619`, `203041_7e519e` | Real-time probes U0, S0 with lower render cost | ok, 56.6 s and 56.8 s (08 §7, Probe 2) |
+| `20261221_203249_fa7e20`, `203335_93561c`, `203422_15513a` | Second takes U0, U1, S0 (lower render cost) | ok; **discarded**: image scripts were running on the machine at the same time (07) |
+| `20261221_203646_07fc4d`, `203733_e08d06`, `203819_16b63a` | **Final takes** U0, U1, S0 (lower render cost, idle machine) | ok, 46.3–46.4 s each (08 §7) |
+| `20261221_204101_d1162c` | 4K shots S1, S2, S4, S6 at `CFG_FinalFast` and S5 at `CFG_Final` | ok, 3,832.4 s |
+| `20261221_215306_f96f6a` | Automation tests re-run | ok, 21.9 s: 14 of 14 `Result={Success}` (below) |
+| `20261221_215338_a313b1` | Packaged smoke of the unchanged bench `Build\` | ok, 4.6 s (below) |
+
+All renders and runs went through the queue; Movie Render Queue jobs ran with `--watch` on `Saved\MovieRenders`, so a new frame counts as progress for the queue's idle watchdog.
+
+### Render time (the film's budget: 75 minutes)
+
+Job time = from the job's start (or the end of the previous shot's last frame) to the shot's last frame, read off the job log and the files' times: it includes the editor's start-up (about 2 minutes per shot), 24 warm-up frames and the frames.
+
+| Shot | Frames | Preset | Job time | Per frame (frames only) |
+|---|---|---|---|---|
+| S1 yard approach | 180 | `CFG_FinalFast` (2 samples) | 743 s | 3.5 s |
+| S2 main aisle | 210 | `CFG_FinalFast` | 913 s | 3.9 s |
+| S3 beacon slide | 210 | `CFG_FinalFast` | 768 s (job `20261221_193010_002e40`) | 3.2 s |
+| S4 high pan | 180 | `CFG_FinalFast` | 422 s | 1.9 s |
+| S5 crates detail | 120 | `CFG_Final` (4 samples) | 935 s | 6.9 s |
+| S6 aisle crane | 180 | `CFG_FinalFast` | 818 s | 3.8 s |
+| **Total** | **1,080** | | **4,601 s = 76.7 min** | |
+
+- **The budget was exceeded by 1.7 minutes (2.2 %).** The plan was made from S3's frame time (about 3.05 s per frame with 2 samples). S2 and S6, which look down lit aisles full of fog, took 3.8–3.9 s per frame, and S5's 4 samples took 6.9 s. The 1080p preview renders and the stills job are not counted.
+- **Five shots use 2 temporal samples, S5 uses 4.** S1 (frame 90), S2 (frame 105) and S5 (frame 60) were checked at 100 % crops and are clean; S5's motion blur on the crates is smooth, with no doubled edges.
+- **The GC cadence in the film** (05 S6): in this job's log the director's cycles fall at world times 2.41, 4.41 and 6.41 s in S1, S2 and S4, and at 2.63 and 4.63 s in S5 (4 samples): one cycle per 2 s of film time, as in the real-time run. The GC pauses logged in these renders (about 18–33 ms in an editor `-game` process rendering at 4K) are not shown anywhere and are not results.
+
+### The 4K stills (`CFG_Still`: 3840×2160, 16 temporal samples, 96 warm-up frames per still)
+
+Each still is a 2-frame camera cut; the first frame is kept (05 Part S). Time per still is from the end of the previous still (or the job's start) to its kept frame being written, read off the files' times; the first still of each group includes the editor's start-up. The workload ran as S0 (100,000 items, a GC request every 2 s of sequence time) in both groups.
+
+| Still | Group | Time | Note |
+|---|---|---|---|
+| 01 main aisle | Full | 166 s | includes start-up |
+| 02 high corner | Full | 141 s | |
+| 03 floor reflect | Full | 147 s | |
+| 04 dock outside | Full | 144 s | |
+| 06 lamp cones | Full | 148 s | |
+| 07 rack up | Full | 146 s | |
+| 08 exterior wide | Full | 148 s | |
+| 09 dock staging | Full | 172 s | |
+| 10 crates detail | Full | 149 s | |
+| 11 top down | Full | 165 s | |
+| 12 cross aisle | Full | 165 s | |
+| 05 beacon close | Beacon | 161 s | includes start-up; `-GCBShowcaseGlow=1`, so the beacons are lit whatever the GC is doing |
+
+12 rendered stills (3840×2160) plus two 1920×1080 frames of the real-time takes (13, 14; not counted as 4K stills). Stills job: 1,887.1 s (31.5 min); it is not part of the film's 75-minute budget. **Looked at:** every still at 1920 px on contact sheets, still 01 at a 100 % crop; every annotated still, the before/after card and the four upload-kit images after they were drawn. Fixed after that look: annotated 04's metrics ran into its body text (shortened to two); the before/after card's status-line strip pointed at empty pixels (`HUD_CROP` moved, 05 S10); annotated 06's title stated the bench's UObject count beside a frame showing the run's own count, so the title now names the design and the note gives the bench count next to "Live values illustrative".
+
+### The videos (ffprobe; checked by eye)
+
+| File | Video | Length | Size | Audio |
+|---|---|---|---|---|
+| `GCBudget_Cinematic_4K.mp4` | H.264 High, 3840×2160, 30 fps, yuv420p, `+faststart` | 64.70 s (1,941 frames) | 158.9 MB | AAC 48 kHz: CC0 rain ambience (Ove Melaa) + CC0 music bed ("Factory ambiance", yd) |
+| `GCBudget_Gameplay_1080p60.mp4` | H.264 High, 1920×1080, 60 fps, yuv420p, `+faststart` | 57.50 s (3,450 frames) | 61.2 MB | AAC 48 kHz: the rain ambience only |
+| `Fiverr\GCBudget_Fiverr.mp4` (from the cinematic, `fiverr_kit.py video --max-mb 48`) | H.264 High, 1920×1080, 30 fps | 64.70 s | 47.6 MB | as the cinematic |
+
+- **No metadata:** `-map_metadata -1` and `-fflags +bitexact`. ffprobe shows only the container brand, the handler names and the codec tag `Lavc libx264`; no title, date, comment or tool name. `moov` is ahead of `mdat` in all three files (`+faststart`).
+- **The first cinematic encode was 58.7 s**, under the brief's 60 s: the cards and live clips in `CUT` were shorter than its comment said. The title, bench and end cards and the live clips were lengthened (73.5 s of parts, 64.7 s after the cross-fades) and the script now refuses a length outside 60–68 s (05 S9, 07).
+- **blackdetect and freezedetect** (`blackdetect=d=0.1:pix_th=0.10`, `freezedetect=n=0.001:d=0.5`): the cinematic is "black" or "frozen" only on its three cards (title 0–4.3 s, bench card 22.6–28.0 s, end card 58.0–63.3 s: still images on a near-black background, as designed) and in the last 0.4 s of the fade-out; nothing inside a shot or a live clip. The gameplay video: black only in its last 0.12 s (the fade-out); no freeze.
+- **Smoothness of the gameplay video:** 36 repeated frames of 3,329 (1.08 %), longest run 2 (08 §7). Cross-check with ffmpeg's `mpdecimate` (default thresholds): 3,404 of 3,450 frames kept, 46 dropped as near-duplicates, in runs of 1 (41) and 2 (two runs: at 33.6 s, a U1 GC frame, and at 57.4 s, the fade-out); no run of 3.
+- **Frames looked at:** each shot's first, middle and last 4K frame (a contact sheet) and the 100 % crops above; twelve frames of the finished cinematic (2.5, 7, 13, 19, 25, 31, 36.5, 41.5, 46.5, 50.8, 55.5 and 61 s: every card, caption and live clip); the gameplay video at 5, 14.5, 24, 33.4, 43 and 52 s; the four upload-kit images and the seven PDF pages.
+
+### Bench tests and the bench package after the media work
+
+- **Automation tests** (job `20261221_215306_f96f6a`, after the director class was compiled into the editor): `GCBudget\Saved\Logs\Tests.log` has "Found 14 automation tests based on 'GCBudget'", 14 `Result={Success}`, 0 failures, `TEST COMPLETE. EXIT CODE: 0`. The same 14 tests as the mega-polish finish, including `GCBudget.Stores.ClusterPerPage`.
+- **Packaged smoke of the unchanged bench package** (job `20261221_215338_a313b1`, `Tools\smoke_game.bat packaged`): the bench `Build\Windows\GCBudget.exe` loaded `/Engine/Maps/Templates/Template_Default`, initialised and quit cleanly ("Log file closed"); 0 `Error:` and 0 `Warning:` lines in its log, and no mention of the Showcase.
+- **The bench package is untouched.** `Build\Windows` was fingerprinted (every file's path, size and modification time hashed into one tree hash, plus the SHA-256 of the 7 `.exe`, `.pak`, `.utoc` and `.ucas` files) at 18:51, before the director was built, again mid-stage and again at 21:52 after all media work: 190 files, identical tree hash and identical key hashes each time. The smoke run then wrote only under `Build\Windows\GCBudget\Saved\` (its log, `GameUserSettings.ini`, a crash-reporter `.ini`), as every run of the package does; the 7 key hashes were identical after it.
+- **The art lock:** `python -I Tools\fetch_assets.py` reports "OK: 45 assets": every file matches its pinned size and SHA-256.
+- **Config unchanged:** `git diff GCBudget/Config GCBudget/GCBudget.uproject` is empty.

@@ -445,3 +445,49 @@
    - Expecting `MarkAsGarbage` alone to free memory: the object stays until a cycle purges it, which is why the test counts objects before and after the GC.
 7. **Example:** `Store->AddToRoot(); CollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS, true); TArray<UObject*> Inner; GetObjectsWithOuter(Store, Inner); Store->RemoveFromRoot();`
 8. **Here:** only in `GCBudget.Stores.MassExpiryThenGC` (`05` C9): it roots the 16 definitions and the four stores before the first pass, runs one full GC per store, checks that the store holds 3 pages + 3,000 items afterwards (the expired items purged), and unroots everything at the end.
+
+## APIs added in Stage B (the Showcase director, media only)
+
+## 30. `AActor` placed in a map, with `UPROPERTY(EditAnywhere)` references to other actors
+
+1. **What:** an actor class whose instances live in a map, with `UPROPERTY(EditAnywhere) TArray<TObjectPtr<ALight>>`-style members that point at other actors of the same map (`Runtime/Engine/Classes/GameFramework/Actor.h`).
+2. **Why:** the map, not code, decides which lights and meshes belong to the effect; a reference saved in the map survives loading and cooking.
+3. **How:** the property is serialised with the level. On load the engine resolves each reference to the actor in the same level. Because it is a `UPROPERTY`, the GC sees it, and `EditAnywhere` exposes it to the Details panel and to editor Python (`set_editor_property`).
+4. **When:** a level-specific effect that needs a fixed set of placed actors.
+5. **When not:** a system that must work in any map (use a subsystem and find things by tag or interface); references across levels (soft references instead).
+6. **Common mistakes:** raw pointer members without `UPROPERTY` (not saved, not seen by the GC); assuming every entry is valid (a deleted actor leaves a null); setting the property in the constructor for placed instances.
+7. **Example:** `UPROPERTY(EditAnywhere, Category = "Showcase") TArray<TObjectPtr<ALight>> BeaconLights;`
+8. **Here:** `AGCBShowcaseDirector::BeaconLights` and `BeaconLenses`, set by `ue_build_scene.py` and saved in the Showcase map (`05` N1). Every use checks for null.
+
+## 31. `UPrimitiveComponent::CreateDynamicMaterialInstance` and `UMaterialInstanceDynamic::SetScalarParameterValue`
+
+1. **What:** `CreateDynamicMaterialInstance(ElementIndex, SourceMaterial = nullptr, OptionalName = NAME_None)` makes a `UMaterialInstanceDynamic` from the slot's material and assigns it to that slot (`Runtime/Engine/Classes/Components/PrimitiveComponent.h:1629`). `SetScalarParameterValue(Name, Value)` changes one scalar parameter at run time (`Runtime/Engine/Public/Materials/MaterialInstanceDynamic.h:24`).
+2. **Why:** a material asset is shared by every mesh that uses it; a dynamic instance gives one mesh its own parameter values without a new asset.
+3. **How:** the instance's parent is the slot's material; only the parameters you set differ. The renderer reads the new value on the next frame.
+4. **When:** a per-object visual that changes while playing: a glow, a damage tint, a fill level.
+5. **When not:** values that never change (use a material instance asset); thousands of objects each with their own instance (custom primitive data is cheaper).
+6. **Common mistakes:** creating a new instance every frame instead of once; keeping it in a raw pointer (it can be collected); a parameter name that doesn't exist in the material (silently ignored).
+7. **Example:** `UMaterialInstanceDynamic* MID = Mesh->CreateDynamicMaterialInstance(0); MID->SetScalarParameterValue(TEXT("Glow"), 1.f);`
+8. **Here:** one per beacon lens, made in `BeginPlay` and kept in a `UPROPERTY(Transient)` array; `Glow` follows the flash level every tick (`05` N2).
+
+## 32. `ULightComponent::SetIntensity` and `ULightComponentBase::Intensity`
+
+1. **What:** `SetIntensity(float)` changes a light's brightness at run time (`Runtime/Engine/Classes/Components/LightComponent.h:286`); `Intensity` is the value in the light's own units (`LightComponentBase.h:37`). `ALight::GetLightComponent()` returns the component of any light actor (`Runtime/Engine/Classes/Engine/Light.h:85`).
+2. **Why:** a light's settings are render state; the setter marks the render state dirty so the renderer gets the change.
+3. **How:** the new value reaches the render thread at the end of the frame. The light must be **Movable** for a change to show (static lighting is baked).
+4. **When:** lights that change while playing.
+5. **When not:** writing `Intensity` directly at run time (the renderer isn't told).
+6. **Common mistakes:** a Static or Stationary light whose change does nothing visible; reading the intensity after changing it and using that as the "full" value (the flash would shrink every cycle).
+7. **Example:** `Light->GetLightComponent()->SetIntensity(Full * Level);`
+8. **Here:** the beacon lights are Movable point lights (the scene script); the director reads each one's placed intensity once in `BeginPlay` and scales from that.
+
+## 33. `UEngine::AddOnScreenDebugMessage(uint64 Key, float TimeToDisplay, FColor, const FString&)`
+
+1. **What:** draws a line of text on the game viewport (`Runtime/Engine/Classes/Engine/Engine.h:2197`).
+2. **Why:** a quick way to show live values without building a UI.
+3. **How:** a message with a key replaces the earlier message with the same key; `-1` adds a new line each call. `TimeToDisplay` 0 shows it for one frame. Not drawn in Shipping builds by default, and not in Movie Render Queue frames.
+4. **When:** debug and capture overlays.
+5. **When not:** player-facing UI (use UMG); per-frame logging of many values (use stats or the CSV profiler).
+6. **Common mistakes:** key `-1` in a tick (the screen fills with copies); a long display time in a tick (stale lines stack up).
+7. **Example:** `GEngine->AddOnScreenDebugMessage(MyKey, 0.f, FColor::White, FString::Printf(TEXT("%d"), Count));`
+8. **Here:** the director's two status lines in the real-time capture, keyed from the actor's unique id (`05` N2). They say "illustrative" in the text itself.

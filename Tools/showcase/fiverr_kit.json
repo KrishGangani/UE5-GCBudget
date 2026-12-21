@@ -1,0 +1,19 @@
+{
+ "project": "GCBudget",
+ "accent": "#FFA830",
+ "out_dir": "../../Portfolio/Fiverr",
+ "images": [
+  {"input": "../../_wip/cover_source.png", "name": "01_cover", "focus": [0.5, 0.5],
+   "kicker": "Unreal Engine 5 · C++ · Memory",
+   "title": "GCBudget",
+   "subtitle": "What 100,000 gameplay items cost the GC",
+   "metrics": [{"value": "4.46 → 1.41 ms", "label": "GC pause p95, U0 → S0"},
+               {"value": "136,723 → 35,537", "label": "live UObjects"},
+               {"value": "0", "label": "lookup errors"}]},
+  {"input": "../../Portfolio/Screenshots/Annotated/08_before_after.png", "name": "02_before_after", "focus": [0.5, 0.5]},
+  {"input": "../../Portfolio/Screenshots/Raw/02_high_corner.png", "name": "03_warehouse", "focus": [0.5, 0.5],
+   "caption": "100,000 items, one UObject each or one struct array"},
+  {"input": "../../Portfolio/Screenshots/Raw/05_beacon_close.png", "name": "04_beacons", "focus": [0.5, 0.5],
+   "caption": "The beacons flash on every GC cycle. Art: Poly Haven (CC0)"}
+ ]
+}
