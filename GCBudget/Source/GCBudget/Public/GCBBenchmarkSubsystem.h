@@ -115,6 +115,7 @@ private:
 		int64 ProbeErrors = 0;
 		int64 ProbeSink = 0;
 		int64 ClustersRebuilt = 0;
+		int32 LargestClusterObjects = 0;
 		int32 GCRequests = 0;
 		double PopulateMs = 0.0;
 	};

@@ -1,0 +1,1617 @@
+{
+  "environment": {
+    "date": "2026-12-21T13:28:56",
+    "engine": "5.8.4 (CL 58902052)",
+    "build_config": "Development (packaged)",
+    "compiler": "MSVC 14.44.35229, Windows SDK 10.0.22621.0",
+    "cpu": "Intel(R) Core(TM) i7-14650HX",
+    "gpus": "Intel(R) UHD Graphics (driver 32.0.101.7088); NVIDIA GeForce RTX 5070 Laptop GPU (driver 32.0.16.2147)",
+    "ram_gb": "31.6",
+    "os": "Microsoft Windows 11 Home Single Language build 26300",
+    "power_plan": "Power Scheme GUID: 6fecc5ae-f350-48a5-b669-b472cb895ccf  (Turbo)",
+    "on_ac_power": true,
+    "resolution": "1280x720 windowed, default scalability",
+    "common_args": "-windowed -ResX=1280 -ResY=720 -nosound -unattended -deterministic -FPS=60 -novsync -GCBExit -csvStartOnEvent=BenchStart -csvStopOnEvent=BenchEnd -NoVerifyGC -traceautostart=0",
+    "traced": false,
+    "gc_verification": false,
+    "seed": 1,
+    "gc_cadence_frames": 120,
+    "extra_args": "",
+    "cpu_affinity": "0xFFFF (performance cores only; hybrid CPU)"
+  },
+  "runs": [
+    {
+      "name": "2026-12-21_132856_mp_u1after_U0_N10000_r0_prime",
+      "config": "U0",
+      "items": 10000,
+      "run": 0,
+      "priming": true,
+      "exit_code": 0,
+      "wall_seconds": 23.2,
+      "command": "\"D:\\UNREAL PORTFOLIO\\P04_GCBudget\\Build\\Windows\\GCBudget\\Binaries\\Win64\\GCBudget.exe\" -windowed -ResX=1280 -ResY=720 -nosound -unattended -deterministic -FPS=60 -novsync -GCBExit -csvStartOnEvent=BenchStart -csvStopOnEvent=BenchEnd -NoVerifyGC -GCBConfig=U0 -GCBItems=10000 -GCBSeed=1 -GCBGCFrames=120 -GCBWarmup=10.0 -GCBCapture=60.0 -GCBRunTag=2026-12-21_132856_mp_u1after_U0_N10000_r0_prime -traceautostart=0",
+      "capture": "2026-12-21_132856_mp_u1after_U0_N10000_r0_prime.csv",
+      "stats": {
+        "GameThreadTime": {
+          "n": 3600,
+          "mean": 1.5013383611111113,
+          "min": 0.928,
+          "median": 1.43025,
+          "p95": 1.9260399999999998,
+          "p99": 3.6407059999999976,
+          "max": 5.8804
+        },
+        "FrameTime": {
+          "n": 3600,
+          "mean": 4.127483611111112,
+          "min": 1.6298,
+          "median": 3.947,
+          "p95": 5.210069999999994,
+          "p99": 6.802458999999989,
+          "max": 11.5456
+        },
+        "PhysicalUsedMB": {
+          "n": 3600,
+          "mean": 1345.9265970833333,
+          "min": 1340.1562,
+          "median": 1345.9453,
+          "p95": 1347.566595,
+          "p99": 1348.2695390000001,
+          "max": 1348.7539
+        },
+        "GCBudget/UObjects": {
+          "n": 3600,
+          "mean": 45655.668333333335,
+          "min": 45547.0,
+          "median": 45656.0,
+          "p95": 45754.0,
+          "p99": 45774.0,
+          "max": 45807.0
+        },
+        "GCBWorkload/UpdateNsPerItem": {
+          "n": 3600,
+          "mean": 13.090616666666667,
+          "min": 5.7,
+          "median": 10.65,
+          "p95": 23.680999999999994,
+          "p99": 36.30029999999999,
+          "max": 73.01
+        },
+        "GCBWorkload/ProbeNsPerLookup": {
+          "n": 3600,
+          "mean": 38.348861138888886,
+          "min": 16.6,
+          "median": 29.1,
+          "p95": 95.7199999999999,
+          "p99": 151.3089999999998,
+          "max": 302.3
+        },
+        "GCBWorkload/ClusterMs": {
+          "n": 3600,
+          "mean": 1.138888888888889e-06,
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0002
+        }
+      },
+      "gc": {
+        "floor_ms": 0.027098,
+        "floor_samples": 3510,
+        "gc_frames": 90,
+        "gc_frame_ms": {
+          "n": 90,
+          "mean": 0.8305308888888888,
+          "min": 0.171502,
+          "median": 0.352252,
+          "p95": 3.1744869999999996,
+          "p99": 3.4909859999999995,
+          "max": 3.931002
+        },
+        "cycle_starts": 30,
+        "engine_gc_count": 30,
+        "cycle_pause_ms": {
+          "n": 30,
+          "mean": 1.7908233333333332,
+          "min": 1.0271,
+          "median": 1.2668,
+          "p95": 3.4190549999999997,
+          "p99": 3.6826830000000004,
+          "max": 3.7863
+        },
+        "cycle_total_ms": {
+          "n": 29,
+          "mean": 2.513302551724138,
+          "min": 1.541206,
+          "median": 1.9538059999999997,
+          "p95": 4.538705999999999,
+          "p99": 5.478161999999998,
+          "max": 5.776306
+        },
+        "cycle_max_frame_ms": {
+          "n": 29,
+          "mean": 1.8253468275862068,
+          "min": 1.038902,
+          "median": 1.274602,
+          "p95": 3.4277219999999997,
+          "p99": 3.792569999999999,
+          "max": 3.931002
+        },
+        "cycle_frames": {
+          "n": 29,
+          "mean": 3.0,
+          "min": 3.0,
+          "median": 3.0,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3.0
+        },
+        "engine_gc_time_on_gc_frames_ms": {
+          "n": 90,
+          "mean": 0.44179111111111113,
+          "min": 0.1746,
+          "median": 0.32725,
+          "p95": 1.3098149999999973,
+          "p99": 2.373493,
+          "max": 2.4414
+        },
+        "spikes": 0,
+        "hitches": 0,
+        "minutes": 1.0,
+        "spikes_per_min": 0.0,
+        "hitches_per_min": 0.0
+      },
+      "finalised": true,
+      "events": {
+        "PSO": 2,
+        "GC": 30,
+        "GCBWorkload/BenchEnd": 1
+      },
+      "frames": 3600,
+      "report": {
+        "run": "2026-12-21_132856_mp_u1after_U0_N10000_r0_prime",
+        "config": "U0",
+        "items": 10000,
+        "seed": 1,
+        "gc_frames": 120,
+        "probe_lookups_per_frame": 1000,
+        "warmup_s": 10.0,
+        "capture_s": 60.0,
+        "bench_start_frame": 600,
+        "bench_end_frame": 4200,
+        "frames": 4201,
+        "populate_ms": 19.101,
+        "gc_requests": 35,
+        "gc_cycle_starts_observed": 35,
+        "gc_cycle_starts_outside_bracket": 0,
+        "clusters_rebuilt": 0,
+        "cluster_objects_max": 0,
+        "expired": 7522,
+        "probe_lookups": 4200000,
+        "probe_resolved": 4020923,
+        "probe_stale": 179077,
+        "probe_errors": 0,
+        "probe_sink": 17540713715494,
+        "checksum": "0xEEEEEE28"
+      },
+      "log_errors": 0,
+      "log_warnings": 0
+    },
+    {
+      "name": "2026-12-21_132856_mp_u1after_U0_N10000_r1",
+      "config": "U0",
+      "items": 10000,
+      "run": 1,
+      "priming": false,
+      "exit_code": 0,
+      "wall_seconds": 20.6,
+      "command": "\"D:\\UNREAL PORTFOLIO\\P04_GCBudget\\Build\\Windows\\GCBudget\\Binaries\\Win64\\GCBudget.exe\" -windowed -ResX=1280 -ResY=720 -nosound -unattended -deterministic -FPS=60 -novsync -GCBExit -csvStartOnEvent=BenchStart -csvStopOnEvent=BenchEnd -NoVerifyGC -GCBConfig=U0 -GCBItems=10000 -GCBSeed=1 -GCBGCFrames=120 -GCBWarmup=10.0 -GCBCapture=60.0 -GCBRunTag=2026-12-21_132856_mp_u1after_U0_N10000_r1 -traceautostart=0",
+      "capture": "2026-12-21_132856_mp_u1after_U0_N10000_r1.csv",
+      "stats": {
+        "GameThreadTime": {
+          "n": 3600,
+          "mean": 1.4848958055555554,
+          "min": 0.9184,
+          "median": 1.4640499999999999,
+          "p95": 1.8435049999999993,
+          "p99": 2.3387859999999976,
+          "max": 5.1027
+        },
+        "FrameTime": {
+          "n": 3600,
+          "mean": 4.067399888888889,
+          "min": 1.874,
+          "median": 4.03585,
+          "p95": 4.69635,
+          "p99": 4.950519,
+          "max": 8.2793
+        },
+        "PhysicalUsedMB": {
+          "n": 3600,
+          "mean": 1295.0292425,
+          "min": 1268.8867,
+          "median": 1292.3594,
+          "p95": 1327.2075900000002,
+          "p99": 1331.1099470000001,
+          "max": 1335.0938
+        },
+        "GCBudget/UObjects": {
+          "n": 3600,
+          "mean": 45655.668333333335,
+          "min": 45547.0,
+          "median": 45656.0,
+          "p95": 45754.0,
+          "p99": 45774.0,
+          "max": 45807.0
+        },
+        "GCBWorkload/UpdateNsPerItem": {
+          "n": 3600,
+          "mean": 11.967669444444445,
+          "min": 6.0,
+          "median": 10.89,
+          "p95": 21.361499999999992,
+          "p99": 30.11029999999999,
+          "max": 46.61
+        },
+        "GCBWorkload/ProbeNsPerLookup": {
+          "n": 3600,
+          "mean": 35.88758322222222,
+          "min": 14.0,
+          "median": 31.4,
+          "p95": 51.604999999999976,
+          "p99": 154.20699999999982,
+          "max": 339.0
+        },
+        "GCBWorkload/ClusterMs": {
+          "n": 3600,
+          "mean": 1.3333333333333334e-06,
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0002
+        }
+      },
+      "gc": {
+        "floor_ms": 0.0304,
+        "floor_samples": 3510,
+        "gc_frames": 90,
+        "gc_frame_ms": {
+          "n": 90,
+          "mean": 0.5726899999999999,
+          "min": 0.15739999999999998,
+          "median": 0.34940000000000004,
+          "p95": 1.3273,
+          "p99": 1.4700710000000001,
+          "max": 1.5111
+        },
+        "cycle_starts": 30,
+        "engine_gc_count": 30,
+        "cycle_pause_ms": {
+          "n": 30,
+          "mean": 1.1301833333333333,
+          "min": 0.8274,
+          "median": 1.0975000000000001,
+          "p95": 1.45027,
+          "p99": 1.477715,
+          "max": 1.4883
+        },
+        "cycle_total_ms": {
+          "n": 29,
+          "mean": 1.7236275862068966,
+          "min": 1.3901,
+          "median": 1.6403,
+          "p95": 2.0690999999999997,
+          "p99": 2.2291719999999997,
+          "max": 2.2845
+        },
+        "cycle_max_frame_ms": {
+          "n": 29,
+          "mean": 1.1416241379310346,
+          "min": 0.8311000000000001,
+          "median": 1.1077,
+          "p95": 1.4636,
+          "p99": 1.498192,
+          "max": 1.5111
+        },
+        "cycle_frames": {
+          "n": 29,
+          "mean": 3.0,
+          "min": 3.0,
+          "median": 3.0,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3.0
+        },
+        "engine_gc_time_on_gc_frames_ms": {
+          "n": 90,
+          "mean": 0.32361666666666666,
+          "min": 0.1615,
+          "median": 0.31045,
+          "p95": 0.5323049999999999,
+          "p99": 0.546242,
+          "max": 0.5571
+        },
+        "spikes": 0,
+        "hitches": 0,
+        "minutes": 1.0,
+        "spikes_per_min": 0.0,
+        "hitches_per_min": 0.0
+      },
+      "finalised": true,
+      "events": {
+        "PSO": 2,
+        "GC": 30,
+        "GCBWorkload/BenchEnd": 1
+      },
+      "frames": 3600,
+      "report": {
+        "run": "2026-12-21_132856_mp_u1after_U0_N10000_r1",
+        "config": "U0",
+        "items": 10000,
+        "seed": 1,
+        "gc_frames": 120,
+        "probe_lookups_per_frame": 1000,
+        "warmup_s": 10.0,
+        "capture_s": 60.0,
+        "bench_start_frame": 600,
+        "bench_end_frame": 4200,
+        "frames": 4201,
+        "populate_ms": 20.946,
+        "gc_requests": 35,
+        "gc_cycle_starts_observed": 35,
+        "gc_cycle_starts_outside_bracket": 0,
+        "clusters_rebuilt": 0,
+        "cluster_objects_max": 0,
+        "expired": 7522,
+        "probe_lookups": 4200000,
+        "probe_resolved": 4020923,
+        "probe_stale": 179077,
+        "probe_errors": 0,
+        "probe_sink": 17540713715494,
+        "checksum": "0xEEEEEE28"
+      },
+      "log_errors": 0,
+      "log_warnings": 0
+    },
+    {
+      "name": "2026-12-21_132856_mp_u1after_U1_N10000_r1",
+      "config": "U1",
+      "items": 10000,
+      "run": 1,
+      "priming": false,
+      "exit_code": 0,
+      "wall_seconds": 23.7,
+      "command": "\"D:\\UNREAL PORTFOLIO\\P04_GCBudget\\Build\\Windows\\GCBudget\\Binaries\\Win64\\GCBudget.exe\" -windowed -ResX=1280 -ResY=720 -nosound -unattended -deterministic -FPS=60 -novsync -GCBExit -csvStartOnEvent=BenchStart -csvStopOnEvent=BenchEnd -NoVerifyGC -GCBConfig=U1 -GCBItems=10000 -GCBSeed=1 -GCBGCFrames=120 -GCBWarmup=10.0 -GCBCapture=60.0 -GCBRunTag=2026-12-21_132856_mp_u1after_U1_N10000_r1 -traceautostart=0",
+      "capture": "2026-12-21_132856_mp_u1after_U1_N10000_r1.csv",
+      "stats": {
+        "GameThreadTime": {
+          "n": 3600,
+          "mean": 1.5210249444444446,
+          "min": 1.04,
+          "median": 1.4761,
+          "p95": 1.8808599999999998,
+          "p99": 2.5006779999999957,
+          "max": 7.0598
+        },
+        "FrameTime": {
+          "n": 3600,
+          "mean": 4.845534972222222,
+          "min": 2.6136,
+          "median": 4.83225,
+          "p95": 5.560079999999999,
+          "p99": 5.872601,
+          "max": 10.7333
+        },
+        "PhysicalUsedMB": {
+          "n": 3600,
+          "mean": 1299.6880160555556,
+          "min": 1285.3008,
+          "median": 1300.7773,
+          "p95": 1307.2345950000001,
+          "p99": 1308.8398399999999,
+          "max": 1309.4297
+        },
+        "GCBudget/UObjects": {
+          "n": 3600,
+          "mean": 45655.668333333335,
+          "min": 45547.0,
+          "median": 45656.0,
+          "p95": 45754.0,
+          "p99": 45774.0,
+          "max": 45807.0
+        },
+        "GCBWorkload/UpdateNsPerItem": {
+          "n": 3600,
+          "mean": 12.749352777777776,
+          "min": 6.54,
+          "median": 11.79,
+          "p95": 22.642499999999988,
+          "p99": 30.41089999999998,
+          "max": 55.01
+        },
+        "GCBWorkload/ProbeNsPerLookup": {
+          "n": 3600,
+          "mean": 35.85397175,
+          "min": 12.5,
+          "median": 31.6,
+          "p95": 51.2,
+          "p99": 156.4039999999999,
+          "max": 337.4
+        },
+        "GCBWorkload/ClusterMs": {
+          "n": 3600,
+          "mean": 0.0142735,
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 2.2077
+        }
+      },
+      "gc": {
+        "floor_ms": 0.0306,
+        "floor_samples": 3510,
+        "gc_frames": 90,
+        "gc_frame_ms": {
+          "n": 90,
+          "mean": 0.5603744444444445,
+          "min": 0.1691,
+          "median": 0.3833,
+          "p95": 1.1262999999999999,
+          "p99": 1.4387839999999998,
+          "max": 1.7275
+        },
+        "cycle_starts": 30,
+        "engine_gc_count": 30,
+        "cycle_pause_ms": {
+          "n": 30,
+          "mean": 0.98831,
+          "min": 0.6844,
+          "median": 0.9775,
+          "p95": 1.2988549999999996,
+          "p99": 1.6041350000000003,
+          "max": 1.6994
+        },
+        "cycle_total_ms": {
+          "n": 29,
+          "mean": 1.6666241379310345,
+          "min": 1.1155,
+          "median": 1.5753,
+          "p95": 2.6053799999999994,
+          "p99": 2.8126119999999997,
+          "max": 2.8384
+        },
+        "cycle_max_frame_ms": {
+          "n": 29,
+          "mean": 1.0173241379310345,
+          "min": 0.6986,
+          "median": 0.9892000000000001,
+          "p95": 1.39474,
+          "p99": 1.6366679999999996,
+          "max": 1.7275
+        },
+        "cycle_frames": {
+          "n": 29,
+          "mean": 3.0,
+          "min": 3.0,
+          "median": 3.0,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3.0
+        },
+        "engine_gc_time_on_gc_frames_ms": {
+          "n": 90,
+          "mean": 0.3127422222222222,
+          "min": 0.1757,
+          "median": 0.25325,
+          "p95": 0.6554899999999997,
+          "p99": 0.9509879999999997,
+          "max": 1.3878
+        },
+        "spikes": 0,
+        "hitches": 0,
+        "minutes": 1.0,
+        "spikes_per_min": 0.0,
+        "hitches_per_min": 0.0
+      },
+      "finalised": true,
+      "events": {
+        "PSO": 2,
+        "GC": 30,
+        "GCBWorkload/BenchEnd": 1
+      },
+      "frames": 3600,
+      "report": {
+        "run": "2026-12-21_132856_mp_u1after_U1_N10000_r1",
+        "config": "U1",
+        "items": 10000,
+        "seed": 1,
+        "gc_frames": 120,
+        "probe_lookups_per_frame": 1000,
+        "warmup_s": 10.0,
+        "capture_s": 60.0,
+        "bench_start_frame": 600,
+        "bench_end_frame": 4200,
+        "frames": 4201,
+        "populate_ms": 18.74,
+        "gc_requests": 35,
+        "gc_cycle_starts_observed": 35,
+        "gc_cycle_starts_outside_bracket": 0,
+        "clusters_rebuilt": 350,
+        "cluster_objects_max": 1024,
+        "expired": 7522,
+        "probe_lookups": 4200000,
+        "probe_resolved": 4020923,
+        "probe_stale": 179077,
+        "probe_errors": 0,
+        "probe_sink": 17540713715494,
+        "checksum": "0xEEEEEE28"
+      },
+      "log_errors": 0,
+      "log_warnings": 0
+    },
+    {
+      "name": "2026-12-21_132856_mp_u1after_U0_N100000_r1",
+      "config": "U0",
+      "items": 100000,
+      "run": 1,
+      "priming": false,
+      "exit_code": 0,
+      "wall_seconds": 24.6,
+      "command": "\"D:\\UNREAL PORTFOLIO\\P04_GCBudget\\Build\\Windows\\GCBudget\\Binaries\\Win64\\GCBudget.exe\" -windowed -ResX=1280 -ResY=720 -nosound -unattended -deterministic -FPS=60 -novsync -GCBExit -csvStartOnEvent=BenchStart -csvStopOnEvent=BenchEnd -NoVerifyGC -GCBConfig=U0 -GCBItems=100000 -GCBSeed=1 -GCBGCFrames=120 -GCBWarmup=10.0 -GCBCapture=60.0 -GCBRunTag=2026-12-21_132856_mp_u1after_U0_N100000_r1 -traceautostart=0",
+      "capture": "2026-12-21_132856_mp_u1after_U0_N100000_r1.csv",
+      "stats": {
+        "GameThreadTime": {
+          "n": 3600,
+          "mean": 2.6837821666666666,
+          "min": 1.8913,
+          "median": 2.6098,
+          "p95": 3.256754999999999,
+          "p99": 4.947198999999993,
+          "max": 8.7766
+        },
+        "FrameTime": {
+          "n": 3600,
+          "mean": 4.92845125,
+          "min": 2.714,
+          "median": 4.93625,
+          "p95": 5.68483,
+          "p99": 6.128274999999993,
+          "max": 10.933
+        },
+        "PhysicalUsedMB": {
+          "n": 3600,
+          "mean": 1314.256698888889,
+          "min": 1298.043,
+          "median": 1307.0722500000002,
+          "p95": 1340.7891,
+          "p99": 1341.796978,
+          "max": 1342.2656
+        },
+        "GCBudget/UObjects": {
+          "n": 3600,
+          "mean": 136732.2161111111,
+          "min": 135651.0,
+          "median": 136732.5,
+          "p95": 137705.05,
+          "p99": 137824.0,
+          "max": 137937.0
+        },
+        "GCBWorkload/UpdateNsPerItem": {
+          "n": 3600,
+          "mean": 11.343141944444445,
+          "min": 7.674,
+          "median": 10.993,
+          "p95": 14.610299999999997,
+          "p99": 17.62317,
+          "max": 21.276
+        },
+        "GCBWorkload/ProbeNsPerLookup": {
+          "n": 3600,
+          "mean": 45.35283316666667,
+          "min": 32.8,
+          "median": 43.1,
+          "p95": 62.7,
+          "p99": 76.41399899999968,
+          "max": 329.0
+        },
+        "GCBWorkload/ClusterMs": {
+          "n": 3600,
+          "mean": 1.5555555555555556e-06,
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0004
+        }
+      },
+      "gc": {
+        "floor_ms": 0.0338,
+        "floor_samples": 3481,
+        "gc_frames": 119,
+        "gc_frame_ms": {
+          "n": 119,
+          "mean": 1.6841227142857143,
+          "min": 0.006903000000000006,
+          "median": 2.0029000000000003,
+          "p95": 4.377669999999999,
+          "p99": 4.636159999999999,
+          "max": 4.9331
+        },
+        "cycle_starts": 30,
+        "engine_gc_count": 30,
+        "cycle_pause_ms": {
+          "n": 30,
+          "mean": 3.84787,
+          "min": 2.7496,
+          "median": 3.9898,
+          "p95": 4.589645,
+          "p99": 4.818422,
+          "max": 4.9049
+        },
+        "cycle_total_ms": {
+          "n": 29,
+          "mean": 6.671841482758621,
+          "min": 5.1647,
+          "median": 6.8407,
+          "p95": 8.32236,
+          "p99": 8.369448,
+          "max": 8.385100000000001
+        },
+        "cycle_max_frame_ms": {
+          "n": 29,
+          "mean": 3.8655448275862065,
+          "min": 2.7600000000000002,
+          "median": 4.031499999999999,
+          "p95": 4.623399999999999,
+          "p99": 4.852879999999999,
+          "max": 4.9331
+        },
+        "cycle_frames": {
+          "n": 29,
+          "mean": 3.9655172413793105,
+          "min": 3.0,
+          "median": 4.0,
+          "p95": 4.0,
+          "p99": 4.0,
+          "max": 4.0
+        },
+        "engine_gc_time_on_gc_frames_ms": {
+          "n": 119,
+          "mean": 1.4158478991596637,
+          "min": 0.008,
+          "median": 2.0004,
+          "p95": 3.29802,
+          "p99": 3.451828,
+          "max": 3.8601
+        },
+        "spikes": 0,
+        "hitches": 0,
+        "minutes": 1.0,
+        "spikes_per_min": 0.0,
+        "hitches_per_min": 0.0
+      },
+      "finalised": true,
+      "events": {
+        "PSO": 2,
+        "GC": 30,
+        "GCBWorkload/BenchEnd": 1
+      },
+      "frames": 3600,
+      "report": {
+        "run": "2026-12-21_132856_mp_u1after_U0_N100000_r1",
+        "config": "U0",
+        "items": 100000,
+        "seed": 1,
+        "gc_frames": 120,
+        "probe_lookups_per_frame": 1000,
+        "warmup_s": 10.0,
+        "capture_s": 60.0,
+        "bench_start_frame": 600,
+        "bench_end_frame": 4200,
+        "frames": 4201,
+        "populate_ms": 183.787,
+        "gc_requests": 35,
+        "gc_cycle_starts_observed": 35,
+        "gc_cycle_starts_outside_bracket": 0,
+        "clusters_rebuilt": 0,
+        "cluster_objects_max": 0,
+        "expired": 75394,
+        "probe_lookups": 4200000,
+        "probe_resolved": 4019886,
+        "probe_stale": 180114,
+        "probe_errors": 0,
+        "probe_sink": 17599622050483,
+        "checksum": "0x2CE03093"
+      },
+      "log_errors": 0,
+      "log_warnings": 0
+    },
+    {
+      "name": "2026-12-21_132856_mp_u1after_U1_N100000_r1",
+      "config": "U1",
+      "items": 100000,
+      "run": 1,
+      "priming": false,
+      "exit_code": 0,
+      "wall_seconds": 25.5,
+      "command": "\"D:\\UNREAL PORTFOLIO\\P04_GCBudget\\Build\\Windows\\GCBudget\\Binaries\\Win64\\GCBudget.exe\" -windowed -ResX=1280 -ResY=720 -nosound -unattended -deterministic -FPS=60 -novsync -GCBExit -csvStartOnEvent=BenchStart -csvStopOnEvent=BenchEnd -NoVerifyGC -GCBConfig=U1 -GCBItems=100000 -GCBSeed=1 -GCBGCFrames=120 -GCBWarmup=10.0 -GCBCapture=60.0 -GCBRunTag=2026-12-21_132856_mp_u1after_U1_N100000_r1 -traceautostart=0",
+      "capture": "2026-12-21_132856_mp_u1after_U1_N100000_r1.csv",
+      "stats": {
+        "GameThreadTime": {
+          "n": 3600,
+          "mean": 2.6484210277777778,
+          "min": 1.8038,
+          "median": 2.44125,
+          "p95": 2.9373899999999997,
+          "p99": 5.421297999999993,
+          "max": 25.4813
+        },
+        "FrameTime": {
+          "n": 3600,
+          "mean": 5.1444845,
+          "min": 1.8919,
+          "median": 5.0189,
+          "p95": 5.81363,
+          "p99": 6.344390999999972,
+          "max": 25.7717
+        },
+        "PhysicalUsedMB": {
+          "n": 3600,
+          "mean": 1323.6135969999998,
+          "min": 1307.5625,
+          "median": 1323.20505,
+          "p95": 1328.988495,
+          "p99": 1334.390639,
+          "max": 1335.4297
+        },
+        "GCBudget/UObjects": {
+          "n": 3600,
+          "mean": 136735.82694444444,
+          "min": 135654.0,
+          "median": 136735.5,
+          "p95": 137708.05,
+          "p99": 137831.01,
+          "max": 137937.0
+        },
+        "GCBWorkload/UpdateNsPerItem": {
+          "n": 3600,
+          "mean": 10.5160425,
+          "min": 7.155,
+          "median": 10.319500000000001,
+          "p95": 12.9132,
+          "p99": 14.965299999999992,
+          "max": 23.022
+        },
+        "GCBWorkload/ProbeNsPerLookup": {
+          "n": 3600,
+          "mean": 41.51952747222222,
+          "min": 30.6,
+          "median": 39.9,
+          "p95": 50.004999999999974,
+          "p99": 71.41199999999972,
+          "max": 538.8
+        },
+        "GCBWorkload/ClusterMs": {
+          "n": 3600,
+          "mean": 0.15904413888888888,
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 21.3716
+        }
+      },
+      "gc": {
+        "floor_ms": 0.0314,
+        "floor_samples": 3480,
+        "gc_frames": 120,
+        "gc_frame_ms": {
+          "n": 120,
+          "mean": 1.2469841750000001,
+          "min": 0.018001000000000003,
+          "median": 1.50725,
+          "p95": 2.04132,
+          "p99": 2.285307,
+          "max": 2.756
+        },
+        "cycle_starts": 30,
+        "engine_gc_count": 30,
+        "cycle_pause_ms": {
+          "n": 30,
+          "mean": 1.7804033333333333,
+          "min": 1.3306,
+          "median": 1.83775,
+          "p95": 2.1032649999999995,
+          "p99": 2.247911,
+          "max": 2.2665
+        },
+        "cycle_total_ms": {
+          "n": 29,
+          "mean": 4.979989689655173,
+          "min": 4.0996,
+          "median": 4.8566,
+          "p95": 6.367779999999997,
+          "p99": 6.931355999999999,
+          "max": 6.9719
+        },
+        "cycle_max_frame_ms": {
+          "n": 29,
+          "mean": 2.05881724137931,
+          "min": 2.0135,
+          "median": 2.0213,
+          "p95": 2.1987599999999996,
+          "p99": 2.6276479999999993,
+          "max": 2.756
+        },
+        "cycle_frames": {
+          "n": 29,
+          "mean": 4.0,
+          "min": 4.0,
+          "median": 4.0,
+          "p95": 4.0,
+          "p99": 4.0,
+          "max": 4.0
+        },
+        "engine_gc_time_on_gc_frames_ms": {
+          "n": 120,
+          "mean": 0.9063033333333333,
+          "min": 0.0223,
+          "median": 0.54235,
+          "p95": 2.0066,
+          "p99": 2.02552,
+          "max": 2.74
+        },
+        "spikes": 0,
+        "hitches": 0,
+        "minutes": 1.0,
+        "spikes_per_min": 0.0,
+        "hitches_per_min": 0.0
+      },
+      "finalised": true,
+      "events": {
+        "PSO": 2,
+        "GC": 30,
+        "GCBWorkload/BenchEnd": 1
+      },
+      "frames": 3600,
+      "report": {
+        "run": "2026-12-21_132856_mp_u1after_U1_N100000_r1",
+        "config": "U1",
+        "items": 100000,
+        "seed": 1,
+        "gc_frames": 120,
+        "probe_lookups_per_frame": 1000,
+        "warmup_s": 10.0,
+        "capture_s": 60.0,
+        "bench_start_frame": 600,
+        "bench_end_frame": 4200,
+        "frames": 4201,
+        "populate_ms": 190.903,
+        "gc_requests": 35,
+        "gc_cycle_starts_observed": 35,
+        "gc_cycle_starts_outside_bracket": 0,
+        "clusters_rebuilt": 3430,
+        "cluster_objects_max": 1024,
+        "expired": 75394,
+        "probe_lookups": 4200000,
+        "probe_resolved": 4019886,
+        "probe_stale": 180114,
+        "probe_errors": 0,
+        "probe_sink": 17599622050483,
+        "checksum": "0x2CE03093"
+      },
+      "log_errors": 0,
+      "log_warnings": 0
+    },
+    {
+      "name": "2026-12-21_132856_mp_u1after_U1_N10000_r2",
+      "config": "U1",
+      "items": 10000,
+      "run": 2,
+      "priming": false,
+      "exit_code": 0,
+      "wall_seconds": 23.6,
+      "command": "\"D:\\UNREAL PORTFOLIO\\P04_GCBudget\\Build\\Windows\\GCBudget\\Binaries\\Win64\\GCBudget.exe\" -windowed -ResX=1280 -ResY=720 -nosound -unattended -deterministic -FPS=60 -novsync -GCBExit -csvStartOnEvent=BenchStart -csvStopOnEvent=BenchEnd -NoVerifyGC -GCBConfig=U1 -GCBItems=10000 -GCBSeed=1 -GCBGCFrames=120 -GCBWarmup=10.0 -GCBCapture=60.0 -GCBRunTag=2026-12-21_132856_mp_u1after_U1_N10000_r2 -traceautostart=0",
+      "capture": "2026-12-21_132856_mp_u1after_U1_N10000_r2.csv",
+      "stats": {
+        "GameThreadTime": {
+          "n": 3600,
+          "mean": 1.4942681944444445,
+          "min": 1.0434,
+          "median": 1.4635,
+          "p95": 1.8286299999999998,
+          "p99": 2.3342069999999997,
+          "max": 4.8439
+        },
+        "FrameTime": {
+          "n": 3600,
+          "mean": 4.910107222222222,
+          "min": 2.3279,
+          "median": 4.890549999999999,
+          "p95": 5.709375,
+          "p99": 6.073559999999999,
+          "max": 9.4594
+        },
+        "PhysicalUsedMB": {
+          "n": 3600,
+          "mean": 1307.8093074722224,
+          "min": 1299.4688,
+          "median": 1306.5703,
+          "p95": 1329.689455,
+          "p99": 1334.7229730000001,
+          "max": 1339.8906
+        },
+        "GCBudget/UObjects": {
+          "n": 3600,
+          "mean": 45655.668333333335,
+          "min": 45547.0,
+          "median": 45656.0,
+          "p95": 45754.0,
+          "p99": 45774.0,
+          "max": 45807.0
+        },
+        "GCBWorkload/UpdateNsPerItem": {
+          "n": 3600,
+          "mean": 12.395119444444445,
+          "min": 5.9,
+          "median": 11.42,
+          "p95": 23.052999999999983,
+          "p99": 30.111299999999968,
+          "max": 49.4
+        },
+        "GCBWorkload/ProbeNsPerLookup": {
+          "n": 3600,
+          "mean": 34.466778,
+          "min": 10.7,
+          "median": 30.5,
+          "p95": 47.40499999999997,
+          "p99": 160.40799999999982,
+          "max": 333.4
+        },
+        "GCBWorkload/ClusterMs": {
+          "n": 3600,
+          "mean": 0.014151555555555556,
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 2.0125
+        }
+      },
+      "gc": {
+        "floor_ms": 0.028603,
+        "floor_samples": 3510,
+        "gc_frames": 90,
+        "gc_frame_ms": {
+          "n": 90,
+          "mean": 0.5300081111111111,
+          "min": 0.17899700000000002,
+          "median": 0.404447,
+          "p95": 1.064332,
+          "p99": 1.1617549999999999,
+          "max": 1.275497
+        },
+        "cycle_starts": 30,
+        "engine_gc_count": 30,
+        "cycle_pause_ms": {
+          "n": 30,
+          "mean": 0.94872,
+          "min": 0.64,
+          "median": 0.97455,
+          "p95": 1.1208699999999998,
+          "p99": 1.226139,
+          "max": 1.2641
+        },
+        "cycle_total_ms": {
+          "n": 29,
+          "mean": 1.5983323793103448,
+          "min": 1.3411909999999998,
+          "median": 1.604291,
+          "p95": 1.8611309999999996,
+          "p99": 2.0815069999999998,
+          "max": 2.158591
+        },
+        "cycle_max_frame_ms": {
+          "n": 29,
+          "mean": 0.9692073448275862,
+          "min": 0.6520969999999999,
+          "median": 0.996697,
+          "p95": 1.140137,
+          "p99": 1.2397129999999998,
+          "max": 1.275497
+        },
+        "cycle_frames": {
+          "n": 29,
+          "mean": 3.0,
+          "min": 3.0,
+          "median": 3.0,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3.0
+        },
+        "engine_gc_time_on_gc_frames_ms": {
+          "n": 90,
+          "mean": 0.2841533333333333,
+          "min": 0.1718,
+          "median": 0.23149999999999998,
+          "p95": 0.5317500000000001,
+          "p99": 0.6484029999999998,
+          "max": 0.8596
+        },
+        "spikes": 0,
+        "hitches": 0,
+        "minutes": 1.0,
+        "spikes_per_min": 0.0,
+        "hitches_per_min": 0.0
+      },
+      "finalised": true,
+      "events": {
+        "PSO": 2,
+        "GC": 30,
+        "GCBWorkload/BenchEnd": 1
+      },
+      "frames": 3600,
+      "report": {
+        "run": "2026-12-21_132856_mp_u1after_U1_N10000_r2",
+        "config": "U1",
+        "items": 10000,
+        "seed": 1,
+        "gc_frames": 120,
+        "probe_lookups_per_frame": 1000,
+        "warmup_s": 10.0,
+        "capture_s": 60.0,
+        "bench_start_frame": 600,
+        "bench_end_frame": 4200,
+        "frames": 4201,
+        "populate_ms": 20.744,
+        "gc_requests": 35,
+        "gc_cycle_starts_observed": 35,
+        "gc_cycle_starts_outside_bracket": 0,
+        "clusters_rebuilt": 350,
+        "cluster_objects_max": 1024,
+        "expired": 7522,
+        "probe_lookups": 4200000,
+        "probe_resolved": 4020923,
+        "probe_stale": 179077,
+        "probe_errors": 0,
+        "probe_sink": 17540713715494,
+        "checksum": "0xEEEEEE28"
+      },
+      "log_errors": 0,
+      "log_warnings": 0
+    },
+    {
+      "name": "2026-12-21_132856_mp_u1after_U0_N10000_r2",
+      "config": "U0",
+      "items": 10000,
+      "run": 2,
+      "priming": false,
+      "exit_code": 0,
+      "wall_seconds": 24.6,
+      "command": "\"D:\\UNREAL PORTFOLIO\\P04_GCBudget\\Build\\Windows\\GCBudget\\Binaries\\Win64\\GCBudget.exe\" -windowed -ResX=1280 -ResY=720 -nosound -unattended -deterministic -FPS=60 -novsync -GCBExit -csvStartOnEvent=BenchStart -csvStopOnEvent=BenchEnd -NoVerifyGC -GCBConfig=U0 -GCBItems=10000 -GCBSeed=1 -GCBGCFrames=120 -GCBWarmup=10.0 -GCBCapture=60.0 -GCBRunTag=2026-12-21_132856_mp_u1after_U0_N10000_r2 -traceautostart=0",
+      "capture": "2026-12-21_132856_mp_u1after_U0_N10000_r2.csv",
+      "stats": {
+        "GameThreadTime": {
+          "n": 3600,
+          "mean": 1.4346873333333332,
+          "min": 1.0529,
+          "median": 1.3966,
+          "p95": 1.7729249999999999,
+          "p99": 2.131658999999994,
+          "max": 4.8958
+        },
+        "FrameTime": {
+          "n": 3600,
+          "mean": 5.079415277777778,
+          "min": 2.4906,
+          "median": 5.04225,
+          "p95": 5.80342,
+          "p99": 6.120554999999999,
+          "max": 8.7771
+        },
+        "PhysicalUsedMB": {
+          "n": 3600,
+          "mean": 1355.6087119166666,
+          "min": 1331.8789,
+          "median": 1351.0547,
+          "p95": 1402.7344,
+          "p99": 1405.386974,
+          "max": 1406.6406
+        },
+        "GCBudget/UObjects": {
+          "n": 3600,
+          "mean": 45655.668333333335,
+          "min": 45547.0,
+          "median": 45656.0,
+          "p95": 45754.0,
+          "p99": 45774.0,
+          "max": 45807.0
+        },
+        "GCBWorkload/UpdateNsPerItem": {
+          "n": 3600,
+          "mean": 11.151211111111111,
+          "min": 6.25,
+          "median": 10.33,
+          "p95": 17.17549999999997,
+          "p99": 26.790099999999995,
+          "max": 41.82
+        },
+        "GCBWorkload/ProbeNsPerLookup": {
+          "n": 3600,
+          "mean": 34.237222333333335,
+          "min": 17.7,
+          "median": 30.5,
+          "p95": 47.40999999999995,
+          "p99": 154.6039999999999,
+          "max": 253.9
+        },
+        "GCBWorkload/ClusterMs": {
+          "n": 3600,
+          "mean": 1.3055555555555556e-06,
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0003
+        }
+      },
+      "gc": {
+        "floor_ms": 0.0287,
+        "floor_samples": 3510,
+        "gc_frames": 90,
+        "gc_frame_ms": {
+          "n": 90,
+          "mean": 0.5492355555555556,
+          "min": 0.1855,
+          "median": 0.3492,
+          "p95": 1.1981000000000002,
+          "p99": 1.28119,
+          "max": 1.3604
+        },
+        "cycle_starts": 30,
+        "engine_gc_count": 30,
+        "cycle_pause_ms": {
+          "n": 30,
+          "mean": 1.0356566666666667,
+          "min": 0.7589,
+          "median": 1.04745,
+          "p95": 1.2594699999999999,
+          "p99": 1.321989,
+          "max": 1.3469
+        },
+        "cycle_total_ms": {
+          "n": 29,
+          "mean": 1.6593896551724139,
+          "min": 1.3117,
+          "median": 1.7014,
+          "p95": 1.9449799999999997,
+          "p99": 1.9998360000000002,
+          "max": 2.0009
+        },
+        "cycle_max_frame_ms": {
+          "n": 29,
+          "mean": 1.0548206896551724,
+          "min": 0.7628,
+          "median": 1.0815000000000001,
+          "p95": 1.2683600000000002,
+          "p99": 1.33548,
+          "max": 1.3604
+        },
+        "cycle_frames": {
+          "n": 29,
+          "mean": 3.0,
+          "min": 3.0,
+          "median": 3.0,
+          "p95": 3.0,
+          "p99": 3.0,
+          "max": 3.0
+        },
+        "engine_gc_time_on_gc_frames_ms": {
+          "n": 90,
+          "mean": 0.3244577777777778,
+          "min": 0.1882,
+          "median": 0.30874999999999997,
+          "p95": 0.50492,
+          "p99": 0.595996,
+          "max": 0.5992
+        },
+        "spikes": 0,
+        "hitches": 0,
+        "minutes": 1.0,
+        "spikes_per_min": 0.0,
+        "hitches_per_min": 0.0
+      },
+      "finalised": true,
+      "events": {
+        "PSO": 2,
+        "GC": 30,
+        "GCBWorkload/BenchEnd": 1
+      },
+      "frames": 3600,
+      "report": {
+        "run": "2026-12-21_132856_mp_u1after_U0_N10000_r2",
+        "config": "U0",
+        "items": 10000,
+        "seed": 1,
+        "gc_frames": 120,
+        "probe_lookups_per_frame": 1000,
+        "warmup_s": 10.0,
+        "capture_s": 60.0,
+        "bench_start_frame": 600,
+        "bench_end_frame": 4200,
+        "frames": 4201,
+        "populate_ms": 20.026,
+        "gc_requests": 35,
+        "gc_cycle_starts_observed": 35,
+        "gc_cycle_starts_outside_bracket": 0,
+        "clusters_rebuilt": 0,
+        "cluster_objects_max": 0,
+        "expired": 7522,
+        "probe_lookups": 4200000,
+        "probe_resolved": 4020923,
+        "probe_stale": 179077,
+        "probe_errors": 0,
+        "probe_sink": 17540713715494,
+        "checksum": "0xEEEEEE28"
+      },
+      "log_errors": 0,
+      "log_warnings": 0
+    },
+    {
+      "name": "2026-12-21_132856_mp_u1after_U1_N100000_r2",
+      "config": "U1",
+      "items": 100000,
+      "run": 2,
+      "priming": false,
+      "exit_code": 0,
+      "wall_seconds": 23.6,
+      "command": "\"D:\\UNREAL PORTFOLIO\\P04_GCBudget\\Build\\Windows\\GCBudget\\Binaries\\Win64\\GCBudget.exe\" -windowed -ResX=1280 -ResY=720 -nosound -unattended -deterministic -FPS=60 -novsync -GCBExit -csvStartOnEvent=BenchStart -csvStopOnEvent=BenchEnd -NoVerifyGC -GCBConfig=U1 -GCBItems=100000 -GCBSeed=1 -GCBGCFrames=120 -GCBWarmup=10.0 -GCBCapture=60.0 -GCBRunTag=2026-12-21_132856_mp_u1after_U1_N100000_r2 -traceautostart=0",
+      "capture": "2026-12-21_132856_mp_u1after_U1_N100000_r2.csv",
+      "stats": {
+        "GameThreadTime": {
+          "n": 3600,
+          "mean": 2.7193470555555557,
+          "min": 1.8631,
+          "median": 2.4916,
+          "p95": 3.0976049999999997,
+          "p99": 5.522472999999999,
+          "max": 26.2152
+        },
+        "FrameTime": {
+          "n": 3600,
+          "mean": 4.882141805555555,
+          "min": 2.2535,
+          "median": 4.73645,
+          "p95": 5.552344999999999,
+          "p99": 6.183523999999992,
+          "max": 25.9536
+        },
+        "PhysicalUsedMB": {
+          "n": 3600,
+          "mean": 1318.8190395277777,
+          "min": 1298.9375,
+          "median": 1320.168,
+          "p95": 1322.9922,
+          "p99": 1323.558639,
+          "max": 1324.1367
+        },
+        "GCBudget/UObjects": {
+          "n": 3600,
+          "mean": 136736.72222222222,
+          "min": 135651.0,
+          "median": 136736.0,
+          "p95": 137709.0,
+          "p99": 137824.07,
+          "max": 137914.0
+        },
+        "GCBWorkload/UpdateNsPerItem": {
+          "n": 3600,
+          "mean": 10.448046111111111,
+          "min": 7.093,
+          "median": 10.282499999999999,
+          "p95": 12.847549999999996,
+          "p99": 14.95807,
+          "max": 23.06
+        },
+        "GCBWorkload/ProbeNsPerLookup": {
+          "n": 3600,
+          "mean": 41.22547208333333,
+          "min": 30.7,
+          "median": 40.0,
+          "p95": 49.4,
+          "p99": 61.80499999999988,
+          "max": 391.5
+        },
+        "GCBWorkload/ClusterMs": {
+          "n": 3600,
+          "mean": 0.16209583333333333,
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 21.3841
+        }
+      },
+      "gc": {
+        "floor_ms": 0.031702,
+        "floor_samples": 3480,
+        "gc_frames": 120,
+        "gc_frame_ms": {
+          "n": 120,
+          "mean": 1.2684688333333334,
+          "min": 0.09819799999999998,
+          "median": 1.5778980000000002,
+          "p95": 2.067888,
+          "p99": 2.1365849999999997,
+          "max": 2.567498
+        },
+        "cycle_starts": 30,
+        "engine_gc_count": 30,
+        "cycle_pause_ms": {
+          "n": 30,
+          "mean": 1.8218366666666665,
+          "min": 1.5303,
+          "median": 1.79335,
+          "p95": 2.0665349999999996,
+          "p99": 2.4083370000000004,
+          "max": 2.5344
+        },
+        "cycle_total_ms": {
+          "n": 29,
+          "mean": 5.108612689655172,
+          "min": 4.277592,
+          "median": 4.906491999999999,
+          "p95": 6.1989719999999995,
+          "p99": 7.234835999999999,
+          "max": 7.6044920000000005
+        },
+        "cycle_max_frame_ms": {
+          "n": 29,
+          "mean": 2.0553359310344828,
+          "min": 2.008898,
+          "median": 2.0262979999999997,
+          "p95": 2.1088579999999997,
+          "p99": 2.4439619999999995,
+          "max": 2.567498
+        },
+        "cycle_frames": {
+          "n": 29,
+          "mean": 4.0,
+          "min": 4.0,
+          "median": 4.0,
+          "p95": 4.0,
+          "p99": 4.0,
+          "max": 4.0
+        },
+        "engine_gc_time_on_gc_frames_ms": {
+          "n": 120,
+          "mean": 0.9192141666666667,
+          "min": 0.0858,
+          "median": 0.61965,
+          "p95": 2.01879,
+          "p99": 2.023381,
+          "max": 2.0591
+        },
+        "spikes": 0,
+        "hitches": 0,
+        "minutes": 1.0,
+        "spikes_per_min": 0.0,
+        "hitches_per_min": 0.0
+      },
+      "finalised": true,
+      "events": {
+        "PSO": 2,
+        "GC": 30,
+        "GCBWorkload/BenchEnd": 1
+      },
+      "frames": 3600,
+      "report": {
+        "run": "2026-12-21_132856_mp_u1after_U1_N100000_r2",
+        "config": "U1",
+        "items": 100000,
+        "seed": 1,
+        "gc_frames": 120,
+        "probe_lookups_per_frame": 1000,
+        "warmup_s": 10.0,
+        "capture_s": 60.0,
+        "bench_start_frame": 600,
+        "bench_end_frame": 4200,
+        "frames": 4201,
+        "populate_ms": 182.453,
+        "gc_requests": 35,
+        "gc_cycle_starts_observed": 35,
+        "gc_cycle_starts_outside_bracket": 0,
+        "clusters_rebuilt": 3430,
+        "cluster_objects_max": 1024,
+        "expired": 75394,
+        "probe_lookups": 4200000,
+        "probe_resolved": 4019886,
+        "probe_stale": 180114,
+        "probe_errors": 0,
+        "probe_sink": 17599622050483,
+        "checksum": "0x2CE03093"
+      },
+      "log_errors": 0,
+      "log_warnings": 0
+    },
+    {
+      "name": "2026-12-21_132856_mp_u1after_U0_N100000_r2",
+      "config": "U0",
+      "items": 100000,
+      "run": 2,
+      "priming": false,
+      "exit_code": 0,
+      "wall_seconds": 25.7,
+      "command": "\"D:\\UNREAL PORTFOLIO\\P04_GCBudget\\Build\\Windows\\GCBudget\\Binaries\\Win64\\GCBudget.exe\" -windowed -ResX=1280 -ResY=720 -nosound -unattended -deterministic -FPS=60 -novsync -GCBExit -csvStartOnEvent=BenchStart -csvStopOnEvent=BenchEnd -NoVerifyGC -GCBConfig=U0 -GCBItems=100000 -GCBSeed=1 -GCBGCFrames=120 -GCBWarmup=10.0 -GCBCapture=60.0 -GCBRunTag=2026-12-21_132856_mp_u1after_U0_N100000_r2 -traceautostart=0",
+      "capture": "2026-12-21_132856_mp_u1after_U0_N100000_r2.csv",
+      "stats": {
+        "GameThreadTime": {
+          "n": 3600,
+          "mean": 2.357051027777778,
+          "min": 1.7966,
+          "median": 2.29345,
+          "p95": 2.7190249999999994,
+          "p99": 4.979674999999984,
+          "max": 7.5504
+        },
+        "FrameTime": {
+          "n": 3600,
+          "mean": 5.1644315277777775,
+          "min": 2.3822,
+          "median": 5.1606000000000005,
+          "p95": 6.00721,
+          "p99": 6.233414999999999,
+          "max": 8.9315
+        },
+        "PhysicalUsedMB": {
+          "n": 3600,
+          "mean": 1303.1819088055556,
+          "min": 1294.0234,
+          "median": 1301.4609,
+          "p95": 1314.53559,
+          "p99": 1316.207274,
+          "max": 1320.1055
+        },
+        "GCBudget/UObjects": {
+          "n": 3600,
+          "mean": 136726.65694444443,
+          "min": 135646.0,
+          "median": 136728.5,
+          "p95": 137700.05,
+          "p99": 137816.02,
+          "max": 137914.0
+        },
+        "GCBWorkload/UpdateNsPerItem": {
+          "n": 3600,
+          "mean": 10.109545,
+          "min": 6.18,
+          "median": 9.9595,
+          "p95": 12.34405,
+          "p99": 14.02109,
+          "max": 20.242
+        },
+        "GCBWorkload/ProbeNsPerLookup": {
+          "n": 3600,
+          "mean": 41.103555388888886,
+          "min": 31.9,
+          "median": 40.3,
+          "p95": 47.604999999999976,
+          "p99": 59.000999999999976,
+          "max": 176.7
+        },
+        "GCBWorkload/ClusterMs": {
+          "n": 3600,
+          "mean": 1.4444444444444443e-06,
+          "min": 0.0,
+          "median": 0.0,
+          "p95": 0.0,
+          "p99": 0.0,
+          "max": 0.0003
+        }
+      },
+      "gc": {
+        "floor_ms": 0.030499,
+        "floor_samples": 3484,
+        "gc_frames": 116,
+        "gc_frame_ms": {
+          "n": 116,
+          "mean": 1.4691475948275863,
+          "min": 0.004802000000000001,
+          "median": 1.9551509999999999,
+          "p95": 3.6058760000000003,
+          "p99": 3.748501,
+          "max": 4.078401
+        },
+        "cycle_starts": 30,
+        "engine_gc_count": 30,
+        "cycle_pause_ms": {
+          "n": 30,
+          "mean": 3.1675833333333334,
+          "min": 2.6672,
+          "median": 2.9720000000000004,
+          "p95": 3.720875,
+          "p99": 3.9684280000000003,
+          "max": 4.0632
+        },
+        "cycle_total_ms": {
+          "n": 29,
+          "mean": 5.6518626551724145,
+          "min": 5.119504,
+          "median": 5.470404000000001,
+          "p95": 6.321544000000001,
+          "p99": 6.509864,
+          "max": 6.582104000000001
+        },
+        "cycle_max_frame_ms": {
+          "n": 29,
+          "mean": 3.1719872068965516,
+          "min": 2.680101,
+          "median": 2.979501,
+          "p95": 3.7385010000000003,
+          "p99": 3.987709,
+          "max": 4.078401
+        },
+        "cycle_frames": {
+          "n": 29,
+          "mean": 3.8620689655172415,
+          "min": 3.0,
+          "median": 4.0,
+          "p95": 4.0,
+          "p99": 4.0,
+          "max": 4.0
+        },
+        "engine_gc_time_on_gc_frames_ms": {
+          "n": 116,
+          "mean": 1.239396551724138,
+          "min": 0.005,
+          "median": 1.9466999999999999,
+          "p95": 2.508775,
+          "p99": 2.9832799999999993,
+          "max": 3.0144
+        },
+        "spikes": 0,
+        "hitches": 0,
+        "minutes": 1.0,
+        "spikes_per_min": 0.0,
+        "hitches_per_min": 0.0
+      },
+      "finalised": true,
+      "events": {
+        "PSO": 2,
+        "GC": 30,
+        "GCBWorkload/BenchEnd": 1
+      },
+      "frames": 3600,
+      "report": {
+        "run": "2026-12-21_132856_mp_u1after_U0_N100000_r2",
+        "config": "U0",
+        "items": 100000,
+        "seed": 1,
+        "gc_frames": 120,
+        "probe_lookups_per_frame": 1000,
+        "warmup_s": 10.0,
+        "capture_s": 60.0,
+        "bench_start_frame": 600,
+        "bench_end_frame": 4200,
+        "frames": 4201,
+        "populate_ms": 192.577,
+        "gc_requests": 35,
+        "gc_cycle_starts_observed": 35,
+        "gc_cycle_starts_outside_bracket": 0,
+        "clusters_rebuilt": 0,
+        "cluster_objects_max": 0,
+        "expired": 75394,
+        "probe_lookups": 4200000,
+        "probe_resolved": 4019886,
+        "probe_stale": 180114,
+        "probe_errors": 0,
+        "probe_sink": 17599622050483,
+        "checksum": "0x2CE03093"
+      },
+      "log_errors": 0,
+      "log_warnings": 0
+    }
+  ]
+}

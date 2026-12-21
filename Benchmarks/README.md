@@ -4,7 +4,7 @@ Every number in this project's write-up must trace back to a file in this folder
 
 ## Measurement rules
 
-1. **Baselines first.** U0, U1, U2 and S1 are captured (roadmap step S7) before the proposed store S0 exists, on the same workload, build and machine as every later run.
+1. **Baselines first.** U0, U1, U2 and S1 are captured (roadmap step S6) before the proposed store S0 exists (S7), on the same workload, build and machine as every later run.
 2. **Packaged Development build only**, never PIE or the editor. The launcher engine can't build Test.
    - Editor GC numbers are not comparable: no disregard-for-GC pool, keep-flag scans, `TObjectPtr` access tracking.
 3. **GC fairness flags:**
@@ -59,4 +59,16 @@ Warm-up excluded:  10 s     Capture length: 60 s     Runs per combination: numbe
 
 | Batch | Configs | N | Runs | Purpose | Summary |
 |---|---|---|---|---|---|
-| — | — | — | — | No benchmark batches yet. Phase 4 checks are in [09](../Explanation/09_Testing_And_Benchmarks.md) | — |
+| `2026-11-21_031914_s1e0` | E0 | 0 | 3 + priming | S1 check: cadence, counters (20 s captures) | [summary](Summaries/2026-11-21_031914_s1e0_summary.md) |
+| `2026-11-21_032015_s1trace` | E0 | 0 | 1, traced | S2: wrote no trace (`-traceautostart=0` blocked it); exit 777003 | [summary](Summaries/2026-11-21_032015_s1trace_summary.md) |
+| `2026-11-21_035628_s1e0b` | E0 | 0 | 3 + priming | S1 check after the review fixes (20 s) | [summary](Summaries/2026-11-21_035628_s1e0b_summary.md) |
+| `2026-11-21_035728_s1traceb` | E0 | 0 | 1, traced | Bracket validation against Insights; exit 777003 | [summary](Summaries/2026-11-21_035728_s1traceb_summary.md) |
+| `2026-11-21_052508_s4det` | E0, U0, U1, U2 | 10,000 | 2 + priming | S4 determinism: equal checksums (20 s) | [summary](Summaries/2026-11-21_052508_s4det_summary.md) |
+| `2026-11-21_052719_s4seed2` | U0 | 10,000 | 1 | S4: a different seed gives a different checksum | [summary](Summaries/2026-11-21_052719_s4seed2_summary.md) |
+| `2026-11-21_052736_s4verifygc` | U1 | 10,000; 100,000 | 1 each | S4: `-VERIFYGC` finds no cluster errors (diagnostic, never timed) | [summary](Summaries/2026-11-21_052736_s4verifygc_summary.md) |
+| `2026-11-21_062953_s5check` | U0, S1 | 10,000 | 2 + priming | S5: S1's checksum equals U0's (20 s) | [summary](Summaries/2026-11-21_062953_s5check_summary.md) |
+| `2026-11-21_063108_s6batchA` | U0, U1, U2, S1 | 10,000; 100,000 | 4 + priming | **Baseline A**, before S0 existed (60 s). Its U1 rows were measured with the cluster flaw found on 2026-12-21 ([09](../Explanation/09_Testing_And_Benchmarks.md#mega-polish-finish-2026-12-21)) | [summary](Summaries/2026-11-21_063108_s6batchA_summary.md) |
+| `2026-11-21_064925_s6batchB` | U0, S1, E0 | 1,000; 10,000; 30,000; 100,000 | 2 + priming | **Baseline B**, the curve before S0 existed (60 s) | [summary](Summaries/2026-11-21_064925_s6batchB_summary.md) |
+| `2026-11-21_082841_s7check` | E0, U0, S1, S0 | 10,000; 100,000 | 2 + priming | S7: S0's checksum and a short sanity comparison (20 s, indicative) | [summary](Summaries/2026-11-21_082841_s7check_summary.md) |
+| `2026-12-21_130650_mp_u1before` | U1 | 10,000; 100,000 | 1 each, no priming | U1 **before** the cluster fix, with the size diagnostic: `cluster_objects_max` 10,011 and 100,099 (20 s; diagnostic, not timed for comparison) | [summary](Summaries/2026-12-21_130650_mp_u1before_summary.md) |
+| `2026-12-21_132856_mp_u1after` | U0, U1 | 10,000; 100,000 | 2 + priming | U1 **after** the cluster fix, beside U0 from the same build: `cluster_objects_max` 1,024 (60 s) | [summary](Summaries/2026-12-21_132856_mp_u1after_summary.md) |

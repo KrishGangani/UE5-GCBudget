@@ -5,6 +5,8 @@
 **Domain:** Memory & resource optimisation · UObject lifecycle · **Difficulty:** ★★★½☆ · **Engine:** UE 5.8.4
 
 > **Status: complete (by the owner's direction, without the final protocol batches).** The results below come from the recorded baseline and check batches (`Explanation/09`); anything not measured says so.
+>
+> **Corrected 2026-12-21:** a final verification pass found a flaw in the U1 baseline (one GC cluster held the whole store instead of one page). It is fixed, covered by a test, and U1 was re-measured beside U0; v1's "1.4 s stall per cycle" came from the flaw ([09, Mega-polish finish](Explanation/09_Testing_And_Benchmarks.md#mega-polish-finish-2026-12-21)).
 
 | Phase | 1 Problem | 2 Research | 3 Architecture | 4 Foundation | 5 Implementation | 6 Explanation | 7 Testing | 8 Profiling | 9 Review | 10 Portfolio |
 |---|---|---|---|---|---|---|---|---|---|---|
@@ -77,15 +79,15 @@ At 100,000 items, packaged Development, fixed 60 Hz step, P-cores pinned. Cycle-
 | Configuration | GC pause p95 | UObjects | Update ns/item | Lookup ns | Worst request frame |
 |---|---|---|---|---|---|
 | U0: one UObject per item | 4.46 ms | 136,723 | 10.1 | 40.7 | 7.6 ms |
-| U1: U0 + a GC cluster per page | 3.10 ms | 136,728 | 10.0 | 39.8 | **≈ 1,474 ms** (cluster rebuild) |
+| U1: U0 + a GC cluster per page (fixed 2026-12-21)† | 2.09 ms (U0 in the same batch: 4.16) | 136,736 | 10.3 | 40.0 | **≈ 26 ms** (U0 in the same batch: ≈ 7 ms) |
 | U2: U0 + incremental reachability (2 ms) | 4.86 ms | 136,742 | 10.0 | 40.7 | 7.5 ms |
 | S1: structs, each holding a `TObjectPtr` | 1.98 ms | 35,534 | 2.6 | 32.0 | 3.9 ms |
 | **S0: structs, definition by index** | **1.41 ms** | **35,537** | 2.9 | 33.0 | — |
 | E0: no items | 1.92 ms* | 35,536 | — | — | — |
 
-U rows and S1 come from Batch A (`2026-11-21_063108_s6batchA`: 60 s captures, 4 runs). S0 and E0 come from the S7 check batch (`2026-11-21_082841_s7check`: 20 s captures, 2 runs, so indicative). \*With 10 cycles per capture, E0's p95 is set by occasional slow cycles (about 2.6–2.9 ms, cause unverified). Its 60 s value is 1.03 ms (Batch B).
+U0, U2 and S1 come from Batch A (`2026-11-21_063108_s6batchA`: 60 s captures, 4 runs). †U1 comes from `2026-12-21_132856_mp_u1after` (60 s captures, 2 runs, beside U0 from the same build); Batch A's U1 row (3.10 ms, ≈ 1,474 ms) was measured with the flaw. S0 and E0 come from the S7 check batch (`2026-11-21_082841_s7check`: 20 s captures, 2 runs, so indicative). \*With 10 cycles per capture, E0's p95 is set by occasional slow cycles (about 2.6–2.9 ms, cause unverified). Its 60 s value is 1.03 ms (Batch B).
 
-**Headline:** U1's clustering lowers the GC pause but stalls the game thread about **1.4 s per cycle** at 100k, because every page changes between cycles and must be rebuilt. S0 keeps the GC pause at the engine's own floor with one extra UObject, whatever N is.
+**Headline:** S0 keeps the GC pause at the engine's own floor with one extra UObject, whatever N is. U1's clustering halves U0's GC pause at 100k, but rebuilding the changed pages puts about **21 ms** into each request frame (every page changes between cycles), so its worst request frame is worse than U0's. v1 reported a 1.4 s stall here; that was a flaw in our own U1 (one cluster for the whole store), found and fixed in the final pass:
 
 ![U1 trade-off](Media/u1_tradeoff.png)
 

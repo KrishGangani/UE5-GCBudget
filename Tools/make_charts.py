@@ -1,8 +1,15 @@
-"""P04 GCBudget - the README's two charts, from recorded batch summaries' numbers (values copied from 09; no new runs).
+"""P04 GCBudget - the README's two charts, from recorded batches (no new runs).
 
 Usage: python -I make_charts.py      (writes Media/gc_pause_vs_items.png and Media/u1_tradeoff.png)
+
+Chart 1 uses values copied from 09 (Batch B and the S7 check batch). Chart 2 reads its numbers from the batch
+manifests in Benchmarks/Raw: U1 as first measured (Batch A, with the cluster flaw of 09 "Mega-polish finish") beside
+U0 and the fixed U1 from the batch labelled mp_u1after.
 """
+import glob
+import json
 import os
+import statistics
 
 import matplotlib
 
@@ -34,22 +41,51 @@ ax.legend(fontsize=8, loc="upper left")
 fig.tight_layout()
 fig.savefig(os.path.join(MEDIA, "gc_pause_vs_items.png"))
 
-# Batch A (2026-11-21_063108_s6batchA, 100k items, 4 runs): GC pause p95 vs the worst game-thread frame.
-labels = ["U0", "U1 (clusters)", "U2 (incremental)", "S1"]
-pause = [4.464, 3.097, 4.859, 1.981]
-# Per run, the largest GameThreadTime on a request frame (check_batch.py), median across the 4 runs (09 Results).
-worst = [7.61, 1473.8, 7.54, 3.93]
-fig, (a1, a2) = plt.subplots(1, 2, figsize=(8, 3.8), dpi=120)
-a1.bar(labels, pause, color=["#c0392b", "#8e44ad", "#d35400", "#2980b9"])
-a1.set_ylabel("GC cycle pause p95 (ms)")
-a1.set_title("GC pause (lower is better)")
-a2.bar(labels, worst, color=["#c0392b", "#8e44ad", "#d35400", "#2980b9"])
-a2.set_yscale("log")
-a2.set_ylabel("worst request frame (ms, log)")
-a2.set_title("U1's cluster rebuild stall")
-for axis in (a1, a2):
-    axis.tick_params(axis="x", labelsize=7)
-fig.suptitle("100,000 items: U1 lowers the GC pause but stalls ~1.4 s per cycle", fontsize=10)
-fig.tight_layout()
+# Chart 2: U1 at 100,000 items before and after the cluster fix (09, Mega-polish finish), with U0 for scale.
+RAW = os.path.join(os.path.dirname(MEDIA), "Benchmarks", "Raw")
+CLUSTER_MS = "GCBWorkload/ClusterMs"
+ITEMS = 100000
+
+
+def across_runs(manifest_path: str, config: str) -> tuple[float, float, int]:
+    """(cycle-pause p95, largest cluster rebuild) in ms, each the median across the measured runs, and the run count."""
+    with open(manifest_path, encoding="utf-8") as handle:
+        runs = [r for r in json.load(handle)["runs"]
+                if r["config"] == config and r["items"] == ITEMS and not r.get("priming") and "gc" in r]
+    return (statistics.median(r["gc"]["cycle_pause_ms"]["p95"] for r in runs),
+            statistics.median(r["stats"][CLUSTER_MS]["max"] for r in runs), len(runs))
+
+
+before_path = os.path.join(RAW, "2026-11-21_063108_s6batchA_manifest.json")
+after_path = sorted(glob.glob(os.path.join(RAW, "*_mp_u1after_manifest.json")))[-1]
+after_batch = os.path.basename(after_path)[:-len("_manifest.json")]
+u0 = across_runs(after_path, "U0")
+u1_before = across_runs(before_path, "U1")
+u1_after = across_runs(after_path, "U1")
+
+BLUE, ORANGE, INK, GRID = "#257de0", "#f47230", "#191919", "#d9d9d9"
+labels = ["U0\nno clusters", "U1 as first built\n(one cluster for\nthe whole store)", "U1 fixed\n(one cluster\nper page)"]
+styles = [dict(color=BLUE), dict(color="white", edgecolor=ORANGE, hatch="///", linewidth=1.2), dict(color=ORANGE)]
+fig, (a1, a2) = plt.subplots(1, 2, figsize=(9, 4.2), dpi=120)
+panels = ((a1, [u0[0], u1_before[0], u1_after[0]], "GC cycle pause p95 (ms)", "GC pause per cycle", "{:.2f}"),
+          (a2, [u0[1], u1_before[1], u1_after[1]], "largest cluster rebuild in a frame (ms)", "Cluster rebuild before each cycle", "{:.1f}"))
+for axis, values, ylabel, title, fmt in panels:
+    for position, (value, style) in enumerate(zip(values, styles)):
+        axis.bar(position, value, width=0.55, **style)
+        axis.annotate(fmt.format(value) + " ms", (position, value), ha="center", va="bottom", fontsize=8, color=INK,
+                      xytext=(0, 3), textcoords="offset points")
+    axis.set_xticks(range(len(labels)))
+    axis.set_xticklabels(labels, fontsize=7, color=INK)
+    axis.set_ylabel(ylabel, fontsize=8, color=INK)
+    axis.set_title(title, fontsize=9, color=INK)
+    axis.set_ylim(0, max(values) * 1.18)
+    axis.grid(True, axis="y", color=GRID, linewidth=0.6)
+    axis.set_axisbelow(True)
+    for side in ("top", "right"):
+        axis.spines[side].set_visible(False)
+fig.suptitle("100,000 items: most of U1's rebuild stall was a flaw in our own cluster setup", fontsize=10, color=INK)
+fig.text(0.5, 0.01, f"UE 5.8.4 packaged Development, 60 s captures, medians across runs. U1 as first built: batch 2026-11-21_063108_s6batchA "
+         f"({u1_before[2]} runs). U0 and fixed U1: batch {after_batch} ({u1_after[2]} runs each).", ha="center", fontsize=6, color="#666666")
+fig.tight_layout(rect=(0, 0.04, 1, 0.95))
 fig.savefig(os.path.join(MEDIA, "u1_tradeoff.png"))
 print("wrote", MEDIA)

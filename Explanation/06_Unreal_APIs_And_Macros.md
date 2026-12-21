@@ -294,7 +294,7 @@
    - Running the tests without `;Quit`, so the editor never exits, or without checking the exit code, so a failure goes unnoticed.
    - Forgetting `#if WITH_DEV_AUTOMATION_TESTS`, which breaks builds without tests.
 7. **Example:** `IMPLEMENT_SIMPLE_AUTOMATION_TEST(FMyTest, "Project.Area.Case", EAutomationTestFlags::EditorContext | EAutomationTestFlags::ProductFilter) bool FMyTest::RunTest(const FString&) { TestEqual(TEXT("sum"), 1 + 1, 2); return true; }`
-8. **Here:** six tests named `GCBudget.Handles.*`, run by `Tools\run_tests.bat` through the job queue.
+8. **Here:** 14 tests, run by `Tools\run_tests.bat` through the job queue: eight `GCBudget.Handles.*` in the plugin and six `GCBudget.Stores.*` in the game module (`05` B5, C9). Six handle tests came first (S3); the rest were added in Phase 7 and on 2026-12-21.
 
 ## 19. `FRandomStream`
 
@@ -353,7 +353,8 @@
 1. **What:** the engine's way to treat a group of objects as one unit during reachability analysis (`UObjectBaseUtility.h:420–437`; `UObjectArray.h:1593–1675`).
 2. **Why:** marking one cluster is much cheaper than tracing every object in it.
 3. **How:**
-   - `Root->CreateCluster()` collects everything the root references, transitively, that `CanBeInCluster()`, isn't in another cluster and is in the root's package (`UObjectClusters.cpp:741–751, 927–999`). Anything else it references is recorded as a "mutable" object.
+   - `Root->CreateCluster()` collects everything the root references, transitively, that `CanBeInCluster()`, isn't in another cluster and is in the root's package (`UObjectClusters.cpp:741–757, 927–999`). Anything else it references is recorded as a "mutable" object.
+   - **"References" includes every visited object's Outer and Class**, the root's too (`FastReferenceCollector.h:1018–1019`; `UObjectClusters.cpp:666–680`). The default `CanBeInCluster()` just asks the outer (`:922–925`), so an ordinary owner object in the same package is pulled into the cluster, and everything *it* references after it.
    - During GC, every member of a kept cluster is marked reachable without being traced (`GarbageCollection.cpp:4324–4346`), and **the root's own references aren't traced either**: only its referenced clusters and mutable objects are (`:3130–3139`).
    - `Object->AddToCluster(Root)` adds one more object to an existing cluster, collecting its references the same way (`UObjectClusters.cpp:877–900`).
    - `GUObjectClusters.GetObjectCluster(Object)` returns its cluster or null (`:112–134`); `DissolveCluster(Object)` turns the members back into ordinary objects (`:136–179`).
@@ -363,9 +364,10 @@
 6. **Common mistakes:**
    - Adding an object to the root's array but not to its cluster: the GC frees it (`07` §5).
    - Letting shared objects join the first cluster that references them.
+   - **Forgetting that the root's Outer is a reference too.** If the owner of several roots can be clustered, the first root's cluster swallows the owner and, through it, every other root. This project's first U1 did exactly that (`07` §2; `09`, Mega-polish finish). Check a cluster's size (`GUObjectClusters.GetObjectCluster(Root)->Objects.Num()`, or `gc.ListClusters`), not just that it exists.
    - Assuming a cluster exists after `CreateCluster`.
 7. **Example:** `Page->CreateCluster(); NewItem->AddToCluster(Page); GUObjectClusters.DissolveCluster(Page);`
-8. **Here:** U1 only: one cluster per page of 1,024 items, rebuilt before each requested cycle.
+8. **Here:** U1 only: one cluster per page of 1,024 items, rebuilt before each requested cycle. Three classes state their answer: items and pages `true`, the definitions and the store `false` (`05` C1, C3, C5).
 
 ## 24. `FCrc::MemCrc32`
 
@@ -427,3 +429,19 @@
 6. **Common mistakes:** treating `false` from `Stop()` as an error. It only means no trace was connected (`TraceAuxiliary.h:225–230`), which is why the director asks `IsConnected()` first and logs the result.
 7. **Example:** `if (FTraceAuxiliary::IsConnected()) { FTraceAuxiliary::Stop(); }`
 8. **Here:** the director's `-GCBStopTraceBeforeExit`, the probe for exit 777003 (`05` C8; `09` Phase 7).
+
+## APIs added on 2026-12-21 (the store tests)
+
+## 29. `AddToRoot()` / `RemoveFromRoot()`, `CollectGarbage(KeepFlags, bFullPurge)`, `GetObjectsWithOuter`
+
+1. **What:** three CoreUObject calls. `AddToRoot()` puts an object in the root set and `RemoveFromRoot()` takes it out (`Runtime/CoreUObject/Public/UObject/UObjectBaseUtility.h:227–240`). `CollectGarbage(KeepFlags, bPerformFullPurge)` runs a complete GC cycle now and "deletes all unreferenced objects, keeping objects that have any of the passed in KeepFlags" (`UObjectGlobals.h:946–952`); `GARBAGE_COLLECTION_KEEPFLAGS` is `RF_Standalone` in the editor and no flags in a game (`GarbageCollection.h:28`). `GetObjectsWithOuter(Outer, Results)` lists the objects inside an outer, nested ones included by default (`UObjectHash.h:118–128`).
+2. **Why:** a test that runs a real GC must keep the objects it still needs alive, run the cycle at a known point, and then count what survived.
+3. **How:** a rooted object is reachable by definition, and so is everything it references. `CollectGarbage` marks from the roots, then (with a full purge) destroys everything unmarked before it returns. `GetObjectsWithOuter` reads the engine's outer hash, so it sees objects whatever references them.
+4. **When:** tests and tools that need a deterministic GC; long-lived objects that nothing else can own.
+5. **When not:** in gameplay code. Own objects through a `UPROPERTY` or a subsystem instead: a forgotten `RemoveFromRoot` is a leak. Don't call `CollectGarbage` per frame: the director asks the engine for a cycle instead (§13).
+6. **Common mistakes:**
+   - Holding objects only in local raw pointers across a `CollectGarbage`: they are freed, and the next use crashes. This project's first `MassExpiryThenGC` did that (`07` §4).
+   - Rooting without unrooting at the end.
+   - Expecting `MarkAsGarbage` alone to free memory: the object stays until a cycle purges it, which is why the test counts objects before and after the GC.
+7. **Example:** `Store->AddToRoot(); CollectGarbage(GARBAGE_COLLECTION_KEEPFLAGS, true); TArray<UObject*> Inner; GetObjectsWithOuter(Store, Inner); Store->RemoveFromRoot();`
+8. **Here:** only in `GCBudget.Stores.MassExpiryThenGC` (`05` C9): it roots the 16 definitions and the four stores before the first pass, runs one full GC per store, checks that the store holds 3 pages + 3,000 items afterwards (the expired items purged), and unroots everything at the end.

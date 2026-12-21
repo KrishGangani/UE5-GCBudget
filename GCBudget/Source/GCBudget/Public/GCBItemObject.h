@@ -55,4 +55,7 @@ public:
 
 	/** An item was replaced since the page's cluster was last built (U1): the cluster must be rebuilt. */
 	bool bChanged = true;
+
+	/** Stated, not inherited: the default asks the outer, and the page's outer (the store) answers false. */
+	virtual bool CanBeInCluster() const override { return true; }
 };

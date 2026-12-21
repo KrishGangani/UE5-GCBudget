@@ -363,6 +363,7 @@ void UGCBBenchmarkSubsystem::UpdateGCCadence()
 			if (const UGCBObjectItemStore* ObjectStore = Cast<UGCBObjectItemStore>(Store.Get()))
 			{
 				Totals.ClustersRebuilt += ObjectStore->GetClustersRebuilt();
+				Totals.LargestClusterObjects = FMath::Max(Totals.LargestClusterObjects, ObjectStore->GetLargestClusterObjects());
 			}
 		}
 		// Moves the engine's timer past the interval (UnrealEngine.cpp:2136-2139): this frame's ConditionalCollectGarbage
@@ -454,12 +455,12 @@ void UGCBBenchmarkSubsystem::WriteRunReport() const
 		TEXT("{\n")
 		TEXT("  \"run\": \"%s\",\n  \"config\": \"%s\",\n  \"items\": %d,\n  \"seed\": %d,\n  \"gc_frames\": %d,\n  \"probe_lookups_per_frame\": %d,\n")
 		TEXT("  \"warmup_s\": %.3f,\n  \"capture_s\": %.3f,\n  \"bench_start_frame\": %lld,\n  \"bench_end_frame\": %lld,\n  \"frames\": %lld,\n")
-		TEXT("  \"populate_ms\": %.3f,\n  \"gc_requests\": %d,\n  \"gc_cycle_starts_observed\": %d,\n  \"gc_cycle_starts_outside_bracket\": %d,\n  \"clusters_rebuilt\": %lld,\n")
+		TEXT("  \"populate_ms\": %.3f,\n  \"gc_requests\": %d,\n  \"gc_cycle_starts_observed\": %d,\n  \"gc_cycle_starts_outside_bracket\": %d,\n  \"clusters_rebuilt\": %lld,\n  \"cluster_objects_max\": %d,\n")
 		TEXT("  \"expired\": %lld,\n  \"probe_lookups\": %lld,\n  \"probe_resolved\": %lld,\n  \"probe_stale\": %lld,\n  \"probe_errors\": %lld,\n")
 		TEXT("  \"probe_sink\": %lld,\n  \"checksum\": \"0x%08X\"\n}\n"),
 		*GCBBench::JsonEscape(Settings.RunTag), *GCBBench::JsonEscape(Settings.ConfigName.ToUpper()), Settings.Items, Settings.Seed, Settings.GCFrames, Settings.ProbeLookups,
 		Settings.WarmupSeconds, Settings.CaptureSeconds, BenchStartFrame, BenchEndFrame, FrameIndex,
-		Totals.PopulateMs, Totals.GCRequests, CycleStarts, CyclesOutside, Totals.ClustersRebuilt,
+		Totals.PopulateMs, Totals.GCRequests, CycleStarts, CyclesOutside, Totals.ClustersRebuilt, Totals.LargestClusterObjects,
 		Totals.Expired, Totals.ProbeLookups, Totals.ProbeResolved, Totals.ProbeStale, Totals.ProbeErrors,
 		Totals.ProbeSink, Checksum);
 

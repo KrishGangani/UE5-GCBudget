@@ -79,6 +79,7 @@ int32 UGCBObjectItemStore::Update(int32 Ticks)
 void UGCBObjectItemStore::PrepareForGC()
 {
 	ClustersRebuilt = 0;
+	LargestClusterObjects = 0;
 	if (!bClusterPages)
 	{
 		return;
@@ -109,7 +110,12 @@ void UGCBObjectItemStore::PrepareForGC()
 		Page->CreateCluster();
 		Page->bChanged = false;
 		// CreateCluster frees a cluster below gc.MinGCClusterSize (UObjectClusters.cpp:958-995): count real ones only.
-		ClustersRebuilt += GUObjectClusters.GetObjectCluster(Page) ? 1 : 0;
+		if (const FUObjectCluster* Cluster = GUObjectClusters.GetObjectCluster(Page))
+		{
+			++ClustersRebuilt;
+			// The cluster's members, the root excluded (UObjectArray.h:1577): a page's cluster must hold its own items only.
+			LargestClusterObjects = FMath::Max(LargestClusterObjects, Cluster->Objects.Num());
+		}
 	}
 }
 

@@ -248,7 +248,7 @@ U1's cluster rebuild, per request frame (`check_batch.py`, the per-run median an
 
 **What the data says, without the verdicts Phase 8 will give:**
 - **U0's cycle pause grows with N**: p95 about 1.0 ms up to 1,000 items, 4.0–4.5 ms at 100,000. **S1's** grows too, but to about 1.9–2.0 ms. Both keep one definition reference per item. That a large part of U0's extra cost is per *object* rather than per *reference* is a reading of these numbers **[inferred]**; S0 (no reference at all) is the next data point.
-- **U1 trades GC time for maintenance.** At 100,000 its cycle pause is lower than U0's (p95 3.10 against 4.46 ms). But rebuilding every changed page before every cycle (and every page changes, as `02` §7 warned) takes about **1.38 s per cycle** in the director's tick, outside the GC bracket. That is a 1.3-second stall on every cycle, every 2 s (29 hitches per minute as the capture can count them, caveat 1). Per page the rebuild costs about 1.5 ms at 10,000 and about 14 ms at 100,000, so the per-page cost grows with N. The cause is **[unverified]**, a Phase 8 diagnostics item.
+- **U1 trades GC time for maintenance.** At 100,000 its cycle pause is lower than U0's (p95 3.10 against 4.46 ms). But rebuilding every changed page before every cycle (and every page changes, as `02` §7 warned) takes about **1.38 s per cycle** in the director's tick, outside the GC bracket. That is a 1.3-second stall on every cycle, every 2 s (29 hitches per minute as the capture can count them, caveat 1). Per page the rebuild costs about 1.5 ms at 10,000 and about 14 ms at 100,000, so the per-page cost grows with N. The cause was **[unverified]** at v1. **Found on 2026-12-21: a flaw in our U1** (every "page cluster" held the whole store); the fixed U1 rebuilds in about 21 ms per cycle at 100,000 (Mega-polish finish below). The U1 numbers in this section describe the flawed version.
 - **U2 doesn't lower the pause at 100,000** (p95 4.86 [3.38–5.12] against 4.46 ms) and shows 1.5 spikes per minute. Why is **[unverified]**: Phase 8 checks with `LogGarbage` whether reachability actually ran in slices.
 - **Per-item work:** about 2.5–2.7 ns per item in the struct store against about 10 ns per UObject. Lookups: 4–32 ns through handles, 9–41 ns through weak pointers. Both grow with N, plausibly from cache effects **[inferred]**.
 - **Memory:** `PhysicalUsedMB` stays within 1,271–1,313 MB in every combination, inside the run-to-run spread at these N. It isn't interpretable here.
@@ -322,7 +322,7 @@ Phase 6 changes no game code. It made the explanation consistent with the final 
 | SC | Target | Result | Evidence (batch) |
 |---|---|---|---|
 | SC1 | S0 at 100k: cycle-pause p95 ≤ E0's + 0.25 ms | ✅ **met, indicative**: S0 1.408 [0.991–1.824] ms against E0 1.916 [0.968–2.865] ms | `2026-11-21_082841_s7check` (20 s captures, 2 runs: a check batch, not the protocol's) |
-| SC2 | S0's worst GC frame at 100k below the best of U0, U1 and U2 | ✅ **met, indicative**: S0 GC-frame max 1.836 [1.142–2.530] ms against U1's 3.339, U0's 4.874 and U2's 5.139 ms (the best is U1). The capture lengths differ (S0: 20 s, 2 runs; U: 60 s, 4 runs), so the ranges are not a like-for-like non-overlap test | `…_s7check`; `2026-11-21_063108_s6batchA` |
+| SC2 | S0's worst GC frame at 100k below the best of U0, U1 and U2 | ✅ **met, indicative**: S0 GC-frame max 1.836 [1.142–2.530] ms against the fixed U1's 2.662 [2.567–2.756] ms (the best; `…_mp_u1after`), U0's 4.874 and U2's 5.139 ms (Batch A). v1 compared against the flawed U1's 3.339 ms; the verdict is the same. The capture lengths and batches differ (S0: 20 s, 2 runs; U: 60 s), so the ranges are not a like-for-like non-overlap test | `…_s7check`; `2026-11-21_063108_s6batchA`; `2026-12-21_132856_mp_u1after` |
 | SC3 | S0 at 100k: spikes/min ≤ E0's, 0 hitches/min | ✅ met: 0.00 spikes and 0.00 hitches per minute (E0: 0.00 / 0.00) | `…_s7check` |
 | SC4 | S0 adds ≤ 32 UObjects over E0; U0 adds ≥ N | ✅ met: S0 35,537 vs E0 35,536 (+1, the store); U0 at 100k: post-cycle floor 135,647 (+100,111) | `…_s7check` |
 | SC5 | S0 bytes per item ≤ 50% of U0's | **not measured**: the working set (`PhysicalUsedMB`) differs between runs by more than the configurations differ at these N. What is measured: S0's element is 20 bytes (logged), a U0 item is a full UObject plus its page slot | `…_s7check`; `09` S7-7 |
@@ -330,12 +330,94 @@ Phase 6 changes no game code. It made the explanation consistent with the final 
 | SC7 | 0 lookup errors; identical checksums across configurations | ✅ met: 0 probe errors in every run of every batch; U0 = U1 = U2 = S1 = S0 = 0x83C178D5 at 10k (1,501 frames), and equal across every configuration present at every N in every batch | `09` S4-2, S5-5, S6, S7-5 |
 | SC8 | U0, S1 and S0 at all five N, ≥ 3 runs each; H1's slope | ❌ **not met**: U0 and S1 at 1k–100k with 2 runs each; S0 only at 10k and 100k (check batch); no slope fitted | `2026-11-21_064925_s6batchB` |
 
-**The headline finding (H4):** at 100,000 items, U1's clusters lower the GC pause (p95 3.10 ms against U0's 4.46 ms), but rebuilding the changed pages before each cycle stalls the game thread for **about 1.4 s per cycle**. The per-run worst request frame has a median of 1,473.8 ms, against U0's 7.6 ms. In this churning workload, clustering trades a smaller pause for a far bigger hitch. U1 is the baseline as designed in `03`; it was not tuned (`11`).
+**The headline finding (H4), corrected on 2026-12-21:** at 100,000 items, U1's clusters halve the GC pause against U0 (p95 2.09 against 4.16 ms, same batch), but rebuilding the changed pages before each cycle puts about 21 ms into the request frame, so U1's worst request frame (about 26 ms) is worse than U0's (about 7 ms). In this churning workload, clustering still trades a smaller pause for a longer request frame. **v1 reported a 1.4 s stall per cycle here: that was a flaw in our U1, one cluster for the whole store, found and fixed in this pass** (Mega-polish finish below; batch `2026-12-21_132856_mp_u1after`). U1 is otherwise the baseline as designed in `03`; it was not tuned (`11`).
 
 **What stays unverified** (each was planned as a Phase 8 Insights drill-down, which was not run):
 1. the cause of exit 777003 on traced runs;
 2. the occasional 2.6–3.2 ms cycles in every configuration, E0 included;
-3. why U1's per-page rebuild cost grows with N (about 1.5 ms per page at 10k, about 14 ms at 100k);
+3. ~~why U1's per-page rebuild cost grows with N~~: **resolved 2026-12-21**, a flaw in our U1 (Mega-polish finish below);
 4. why U2 doesn't lower the pause at 100k.
 
 **Not done:** the Shipping cross-check, the H1 slope fit and the demo video.
+
+---
+
+## Mega-polish finish (2026-12-21)
+
+**Scope, by the owner's direction for this pass:** make sure the project works. It builds clean, its logic is correct, and its tests are correct and pass. Real bugs are fixed; no new features, no new systems and no new benchmark campaigns. Everything that v1 left open and this pass did not need is listed below as **deliberately not done**, so nobody mistakes it for finished.
+
+### What v1 left open, and its state now
+
+| # | Open item at v1 (where it was recorded) | State after this pass |
+|---|---|---|
+| 1 | "Why U1's per-page rebuild cost grows with N" (unverified item 3 above) | ✅ **Root cause found and fixed.** It was a flaw in our own U1 design: every "page cluster" held the whole store. Details below |
+| 2 | Edge case: N = 0 and N = 1 (`03`, Phase 7) | ✅ Automation test `GCBudget.Stores.EmptyAndSingle`, all four store kinds |
+| 3 | Edge case: every item expiring in one frame (`03`, Phase 7) | ✅ `GCBudget.Stores.MassExpiryThenGC`: the mass expiry followed by a real GC cycle, all four store kinds. (`StaleAfterExpiry` already covered the expiry without a GC) |
+| 4 | Edge case: a handle released twice (`03`, Phase 7) | ✅ Already covered at v1: `GCBudget.Handles.ReleaseMakesStale` asserts that the second `Release` returns false |
+| 5 | U1 untested at unit level ("clusters are not built in an editor test", Phase 7 table) | ✅ U1 is now in three store tests, and `GCBudget.Stores.ClusterPerPage` checks the size of its clusters. The old remark was wrong: `CreateCluster` has no editor-only path (`UObjectClusters.cpp:927–999`) |
+| 6 | `Benchmarks\README.md` run log said "no benchmark batches yet" | ✅ Filled in from the recorded batches |
+| 7 | Edge cases: level travel with live stores; `gc.CreateGCClusters 0` with U1 in a packaged run (`03`, Phase 7) | ⬜ Not done |
+| 8 | 30-minute soak per configuration; the 600 s runs; the object-limit run (U0 at 1,000,000 items); the three expected rejections in a packaged run (`03`; Phase 7 above) | ⬜ Not done |
+| 9 | Exit 777003 on traced runs; the probe switch `-GCBStopTraceBeforeExit` is built but was never run | ⬜ Not done: cause still **unknown** |
+| 10 | The occasional 2.6–3.2 ms cycles in every configuration; why U2 doesn't lower the pause at 100k | ⬜ Not done: both still **[unverified]** |
+| 11 | Phase 8: Batch A and Batch B with all six configurations (SC1–SC8's protocol batches), Batch C diagnostics, the Shipping cross-check, the H1 slope fit | ⬜ Not done. SC5 stays unmeasured and SC8 stays not met |
+| 12 | Phase 10: the demo overlay, the migration guide, the demo video | ⬜ Not done |
+
+### The U1 cluster flaw
+
+**How it was found.** By reading `UGCBObjectItemStore::PrepareForGC` against the engine's cluster code while looking for why a per-page cost could depend on N:
+1. Cluster construction treats each visited object's **Outer** as a reference: the collector emits it for every object it processes, the root included (`Runtime/CoreUObject/Public/UObject/FastReferenceCollector.h:1018–1019`), and `AddObjectToCluster` does the same for every member (`Runtime/CoreUObject/Private/UObject/UObjectClusters.cpp:666–680`).
+2. A referenced object joins the cluster if it may be clustered, isn't rooted and is in the root's package (`UObjectClusters.cpp:741–757`). The default `CanBeInCluster()` just asks the outer (`:922–925`), so an ordinary object answers yes.
+3. Every page's Outer is the store. The store answered yes and is in the same package. So the first page's `CreateCluster` took in the store, and through the store's `Pages` array **every other page and every item**.
+4. For every later page, `CreateCluster` returned at once because the page already belonged to a cluster (`:934–937`), and `GetObjectCluster(Page)` still returned one, so `clusters_rebuilt` counted "one cluster per page" (S4-6) while there was a single cluster.
+5. Before each cycle, the loop over the changed pages then dissolved that one cluster and rebuilt it **once per page**. The work per cycle was pages × N, which grows with N²: about 15 ms at 10,000 items and about 1.4 s at 100,000.
+
+**Evidence before the fix** (queue job J1, the v1 code plus a size diagnostic and the new tests):
+
+| Check | Result |
+|---|---|
+| `GCBudget.Stores.ClusterPerPage` in the editor, 3,000 items in three pages | ❌ as predicted: "Expected 'the largest cluster holds one page's items' to be 1024, but it was **3003**" (3,000 items + the two other pages + the store) |
+| Packaged U1, 10,000 items (`2026-12-21_130650_mp_u1before`, 20 s capture, 1 run) | `cluster_objects_max` = **10,011**; largest `ClusterMs` 21.2 ms |
+| Packaged U1, 100,000 items (same batch) | `cluster_objects_max` = **100,099**; largest `ClusterMs` **1,252 ms**; 30 hitches per minute |
+
+The member counts are what one cluster for everything predicts: 10,000 items + 9 other pages + 2 = 10,011, and 100,000 + 97 + 2 = 100,099. That the two extra members are the store and the director (the store's Outer, in the same package) is **[inferred]** from the rules above; the member list was not dumped.
+
+**Why v1's checks missed it.** One huge cluster is still a consistent cluster. Nothing crashed, the checksums matched, expired items were freed (the rebuild dropped them), `-VERIFYGC` found nothing (S4-7), and the cluster *count* matched the design. No check looked at a cluster's *size* (`07` §4).
+
+**The fix** (`05` C3, C5): `UGCBObjectItemStore::CanBeInCluster()` returns false, so the store is recorded as a "mutable object" outside the clusters, which the GC simply visits. `UGCBItemPage::CanBeInCluster()` returns true, because the default would now ask the store. The store records the largest cluster it builds, the director writes it into the run report (`cluster_objects_max`), and the test above keeps it from coming back. This is a correction of a baseline that was built wrongly, not a tuning of it: `02` always described one cluster per page.
+
+### Queue jobs of this pass
+
+| Queue job | Steps | Outcome |
+|---|---|---|
+| J1 · `20261221_125652_23cad8` | The v1 code plus the size diagnostic and the three new tests, **without** the fix: editor and game builds, package, U1 at 10,000 and 100,000 items (`mp_u1before`: 20 s capture, 1 run each, no priming; a diagnostic, not a timed comparison), the automation tests | Builds and package succeeded; both runs exit 0. Tests exit 3: `ClusterPerPage` failed with 3,003 (as predicted), and the first version of `MassExpiryThenGC` hit the `AddToRoot` assert (`05` C9). Evidence: `GCBudget\Saved\Logs\Tests-backup-2026.12.21-07.38.20.log` (not in git) |
+| J2 · `20261221_130910_97285b` | The fixed code: `build.bat GCBudgetEditor Development`, `build.bat GCBudget Development`, `run_tests.bat GCBudget`, `package.bat Development`, `csv_stats.py --selftest`, `run_bench.py --configs U0,U1 --items 10000,100000 --label mp_u1after` (60 s captures, 2 runs per combination + one priming run, interleaved, P-cores), `check_batch.py` on both batches | ✅ every step exit 0 (job log ends "all steps passed"). Both targets "Result: Succeeded", **0 errors, 0 warnings**; cook "Success - 0 error(s), 0 warning(s)", BUILD SUCCESSFUL. "Found 14 automation tests based on 'GCBudget'", **14 of 14 `Result={Success}`**, "TEST COMPLETE. EXIT CODE: 0". All 9 runs exit 0, 0 log errors, 0 probe errors; `check_batch.py` "all runs pass" for both batches |
+
+### Evidence after the fix (batch `2026-12-21_132856_mp_u1after`)
+
+Packaged Development, fixed 60 Hz step, 60 s captures (30 cycles), 2 runs per combination after one priming run, interleaved. U0 and U1 come from the **same** build and batch, so this is the like-for-like comparison. Each cell is the median across runs, then [min–max across runs]. "Worst request frame" is each run's largest GameThreadTime on a GC request frame (`check_batch.py`), median across runs.
+
+| N | Config | `cluster_objects_max` | Cycle pause p95 (ms) | GC frame max (ms) | Largest `ClusterMs` (ms) | Worst request frame (ms) | Hitches / min |
+|---|---|---|---|---|---|---|---|
+| 10,000 | U0 | 0 | 1.355 [1.259–1.450] | 1.436 [1.360–1.511] | — | 3.01 [2.86–3.17] | 0 |
+| 10,000 | U1 | **1,024** | 1.210 [1.121–1.299] | 1.501 [1.275–1.728] | 2.110 [2.013–2.208] | 5.28 [4.80–5.76] | 0 |
+| 100,000 | U0 | 0 | 4.155 [3.721–4.590] | 4.506 [4.078–4.933] | — | 7.08 [6.40–7.76] | 0 |
+| 100,000 | U1 | **1,024** | 2.085 [2.067–2.103] | 2.662 [2.567–2.756] | 21.378 [21.372–21.384] | 25.85 [25.48–26.22] | **0** |
+
+Checksums: U0 = U1 at both N (0xEEEEEE28 at 10,000 and 0x2CE03093 at 100,000, 4,201 frames). They differ from the S4–S7 values only because those runs were shorter (1,501 frames).
+
+**Before and after, U1 at 100,000 items:**
+
+| | Before the fix (Batch A, `2026-11-21_063108_s6batchA`, 60 s, 4 runs) | After the fix (`…_mp_u1after`, 60 s, 2 runs) |
+|---|---|---|
+| Members of the largest cluster | 100,099 (measured in `mp_u1before`) | 1,024 |
+| Largest `ClusterMs` per run | 1,466.6 [1,458.6–1,544.9] ms | 21.378 [21.372–21.384] ms |
+| Worst request frame | 1,473.8 ms | 25.85 [25.48–26.22] ms |
+| Hitches per minute | 29 | 0 |
+| Cycle pause p95 | 3.097 [3.032–3.179] ms (U0 in the same batch: 4.464) | 2.085 [2.067–2.103] ms (U0 in the same batch: 4.155) |
+
+**What this shows, and what it doesn't:**
+- The 1.4 s stall was our flaw, not a property of clustering. With one cluster per page, rebuilding every changed page costs about 21 ms per cycle at 100,000 items (98 pages, about 0.2 ms each) and about 2 ms at 10,000 (10 pages): it now grows with N, not N².
+- **U1 is still a trade-off in this churning workload.** It halves the cycle pause against U0 at 100,000 (p95 2.09 against 4.16 ms, same batch), but the rebuild lands in the request frame, so U1's worst request frame (about 26 ms) is worse than U0's (about 7 ms) and longer than a 16.7 ms frame at 60 Hz. It is no longer a hitch by this project's rule (> 33.3 ms).
+- U1's pause before and after comes from different builds and days, so the drop from 3.10 to 2.09 ms is not claimed as an effect of the fix; only the within-batch comparison with U0 is.
+- Two runs per combination is the protocol's count for two configurations, but it is still a small sample. U2, S1 and S0 were not re-run: the fix touches only U1's code path (`bClusterPages`).

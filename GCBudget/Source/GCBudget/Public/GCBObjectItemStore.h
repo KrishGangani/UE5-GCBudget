@@ -38,6 +38,19 @@ public:
 	/** Clusters actually built in the last PrepareForGC (U1); a page below gc.MinGCClusterSize gets none. */
 	int32 GetClustersRebuilt() const { return ClustersRebuilt; }
 
+	/** Members of the largest cluster built in the last PrepareForGC (U1), its root page not counted. */
+	int32 GetLargestClusterObjects() const { return LargestClusterObjects; }
+
+	/**
+	 * Never part of a GC cluster. Cluster construction follows every member's Outer like any other reference
+	 * (FastReferenceCollector.h:1018-1019) and takes in whatever may be clustered and lies in the root's package
+	 * (UObjectClusters.cpp:741-757). The store is the Outer of every page: if it could join, the first page's cluster
+	 * would absorb the store and, through the store's Pages array, every other page and item, so the whole store would
+	 * be one cluster that each "page rebuild" dissolved and built again (found 2026-12-21, 09 Mega-polish finish).
+	 * As a "mutable object" outside the clusters, the GC simply visits the store.
+	 */
+	virtual bool CanBeInCluster() const override { return false; }
+
 protected:
 	virtual void PopulateItems() override;
 	virtual void CaptureProbeRef(int32 PoolIndex, int32 Lane) override;
@@ -58,6 +71,7 @@ private:
 	TArray<TWeakObjectPtr<UGCBItemObject>> ProbeRefs;
 
 	int32 ClustersRebuilt = 0;
+	int32 LargestClusterObjects = 0;
 
 	/** U1 with gc.CreateGCClusters 0 logs its error once per store, so every such run says so. */
 	bool bWarnedNoClusters = false;
