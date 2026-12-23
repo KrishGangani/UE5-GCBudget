@@ -28,7 +28,7 @@ Every number in this project's write-up must trace back to a file in this folder
 
 | Folder | What goes in it | Rule |
 |---|---|---|
-| `Raw\` | CSV profiler captures (`.csv`), run reports, game logs (`.log`), Unreal Insights traces (`.utrace`), one `_manifest.json` per batch | **Never edited.** Anything re-processed is written to `Summaries\`. Only the manifests are in git (exact command lines, environment, per-run statistics). Every batch cited in the docs is attached as `<batch>_raw.zip` to this repository's **Releases** page |
+| `Raw\` | CSV profiler captures (`.csv`), run reports, game logs (`.log`), Unreal Insights traces (`.utrace`), one `_manifest.json` per batch | **Never edited.** Anything re-processed is written to `Summaries\`. Only the manifests are in git (exact command lines, environment, per-run statistics). The captures of the v1 batches (up to 2026-11-21) are in `P04_GCBudget_raw_benchmarks.zip` on this repository's **Releases** page (`raw-data-v1`); the captures of later batches stay on the author's PC |
 | `Summaries\` | Computed statistics, SC1–SC8 pass/fail tables, charts | Each summary names the batch it was computed from |
 
 ## File naming
