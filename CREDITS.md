@@ -10,7 +10,7 @@ The benchmark maps contain no third-party art; every measured number comes from 
 |---|---|---|---|
 | Kloppenheim 04 | Greg Zaal | CC0 1.0 | https://polyhaven.com/a/kloppenheim_04 |
 | Cardboard Box 01 | Rahul Chaudhary | CC0 1.0 | https://polyhaven.com/a/cardboard_box_01 |
-| Old Military Crate | Jack Mava | CC0 1.0 | https://polyhaven.com/a/old_military_crate |
+| Old Military Crate | Jack Mavar | CC0 1.0 | https://polyhaven.com/a/old_military_crate |
 | Plastic Crate 01 | PierreB3D | CC0 1.0 | https://polyhaven.com/a/plastic_crate_01 |
 | Plastic Crate 02 | Fabi_G | CC0 1.0 | https://polyhaven.com/a/plastic_crate_02 |
 | Plastic Crate 03 | Pacific Penguin | CC0 1.0 | https://polyhaven.com/a/plastic_crate_03 |
